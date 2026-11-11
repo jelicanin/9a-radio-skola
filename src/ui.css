@@ -1,0 +1,50 @@
+html {
+  scrollbar-gutter: stable;
+}
+figure img,
+.astryx-button[data-variant^="answer"] img {
+  display: block;
+  max-width: 100%;
+  max-height: 13.75rem;
+  object-fit: contain;
+  color-scheme: light;
+  background: Canvas;
+  border-radius: var(--radius-inner);
+}
+.astryx-button[data-variant^="answer"] b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  width: var(--spacing-7);
+  height: var(--spacing-7);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+}
+.astryx-button[data-variant^="answer"][aria-pressed="true"] {
+  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline-offset: calc(0rem - var(--focus-outline-width));
+}
+.astryx-button[data-variant^="answer"]:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.astryx-button[data-variant^="answer"] img {
+  max-height: 7.8125rem;
+}
+@media (max-width: 43.75rem) {
+  figure img {
+    max-height: 9.6875rem;
+  }
+  .astryx-button[data-variant^="answer"] img {
+    max-height: 5.9375rem;
+  }
+}
+.astryx-button[data-variant^="answer"] span {
+  white-space: normal;
+}
+.astryx-button[data-variant^="answer"] .astryx-stack-item[data-size="static"][aria-hidden="true"] {
+  position: absolute;
+  inset-inline-end: var(--spacing-3);
+}

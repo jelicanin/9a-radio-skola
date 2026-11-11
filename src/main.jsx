@@ -1,0 +1,1623 @@
+import React, { useEffect, useId, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Theme } from "@astryxdesign/core/theme";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { AlertDialog } from "@astryxdesign/core/AlertDialog";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Badge } from "@astryxdesign/core/Badge";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Grid, GridSpan } from "@astryxdesign/core/Grid";
+import { Field } from "@astryxdesign/core/Field";
+import { Section } from "@astryxdesign/core/Section";
+import { Card } from "@astryxdesign/core/Card";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Link } from "@astryxdesign/core/Link";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import {
+  Layout,
+  LayoutContent,
+  LayoutHeader,
+  LayoutPanel,
+} from "@astryxdesign/core/Layout";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { TabList, Tab } from "@astryxdesign/core/TabList";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Landing, About } from "./Information";
+import { initialView, pathForView } from "./navigation.mjs";
+import { acquireSessionLock, needsStartConfirmation } from "./session-lock.mjs";
+import { themes, defaultThemeSlug } from "./astryx-themes";
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "./ui.css";
+import {
+  startExamPractice,
+  restoreExamResult,
+  sectionQuestions,
+  submitExamSection,
+  sectionMistakeIndexes,
+  sectionUnansweredIndexes,
+  continueExam,
+} from "./exam-session.mjs";
+import {
+  EXAM_RULES,
+  answerImage,
+  questionImage,
+  reviewedLesson,
+  makeExam,
+  practiceQuestions,
+  learningProgress,
+  recordAttempt,
+  recordExamAttempts,
+  examFollowUp,
+  score,
+  sectionResults,
+  startExamSection,
+  examSectionRemaining,
+} from "../engine.mjs";
+const PROGRESS = "9a-progress-v1",
+  SESSION = "9a-session-v2";
+const read = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const write = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+};
+const shuffle = (items) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+const defaultSelection = {
+  cls: "A",
+  homeTab: "study",
+  category: "all",
+  topic: "all",
+  focus: "all",
+  order: "source",
+  examOrder: "random",
+  count: "all",
+};
+const emptySession = {
+  page: "home",
+  mode: "study",
+  ids: [],
+  index: 0,
+  answers: {},
+  checked: false,
+  section: null,
+};
+const choice = (value, label) => ({
+  value,
+  label,
+});
+function Segments({ label, value, options, onChange }) {
+  return (
+    <VStack gap={2}>
+      <Text type="label" weight="bold">
+        {label}
+      </Text>
+      <SegmentedControl
+        label={label}
+        value={value}
+        onChange={onChange}
+        layout="fill"
+        size="lg"
+      >
+        {options.map((o) => (
+          <SegmentedControlItem key={o.value} value={o.value} label={o.label} />
+        ))}
+      </SegmentedControl>
+    </VStack>
+  );
+}
+function Choices({ label, value, options, onChange }) {
+  const groupId = useId();
+  const labelId = `${groupId}-label`;
+  return (
+    <Field
+      label={label}
+      labelID={labelId}
+      inputID={groupId}
+      isGroupLabel
+      width="100%"
+    >
+      <HStack
+        id={groupId}
+        role="group"
+        aria-labelledby={labelId}
+        gap={2}
+        wrap="wrap"
+      >
+        {options.map((o) => (
+          <Button
+            key={o.value}
+            label={o.label}
+            size="lg"
+            variant={value === o.value ? "primary" : "secondary"}
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+          />
+        ))}
+      </HStack>
+    </Field>
+  );
+}
+function ResultCounts({ result, showTotal = false }) {
+  return (
+    <Text as="p">
+      Točno {result.correct}{showTotal ? ` / ${result.total}` : ""} · Netočno {result.incorrect} · Bez odgovora {result.unanswered}
+    </Text>
+  );
+}
+function AppHeader({ menuOpen = false, onHome, onMenu }) {
+  const isNarrow = useMediaQuery("(max-width: 43.75rem)");
+  return (
+    <LayoutHeader role="banner" padding={0}>
+      <HStack width="100%" justify="center">
+        <HStack
+          width="100%"
+          maxWidth="70rem"
+          paddingInline={isNarrow ? 3 : 6}
+          paddingBlock={isNarrow ? 2 : 3}
+          justify="between"
+          vAlign="center"
+        >
+          <Link
+            color="inherit"
+            weight="bold"
+            href="./"
+            aria-label="9A Radio škola"
+            onClick={onHome ? (event) => {
+              if (
+                event.defaultPrevented || event.button !== 0 || event.metaKey ||
+                event.ctrlKey || event.shiftKey || event.altKey
+              ) return;
+              event.preventDefault();
+              onHome();
+            } : undefined}
+          >
+            <HStack as="span" gap={2} vAlign="center">
+              <img src="./icon.svg" width="30" height="30" alt="" />
+              <Text type="inherit">Radio škola</Text>
+            </HStack>
+          </Link>
+          <Button
+            label="Izbornik"
+            variant="secondary"
+            size="sm"
+            onClick={onMenu}
+            isDisabled={!onMenu}
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+          />
+        </HStack>
+      </HStack>
+    </LayoutHeader>
+  );
+}
+function App() {
+  const isNarrow = useMediaQuery("(max-width: 43.75rem)");
+  const isHomeStacked = useMediaQuery("(max-width: 54rem)");
+  const [bank, setBank] = useState(null),
+    [failure, setFailure] = useState(false);
+  const [progress, setProgress] = useState(() => read(PROGRESS, {}));
+  const [selection, setSelection] = useState(() => ({
+    ...defaultSelection,
+    ...read("9a-selection-v1", {}),
+  }));
+  const [session, setSession] = useState(() => ({
+    ...emptySession,
+    ...read(SESSION, {}),
+  }));
+  const [view, setView] = useState(() => {
+    return initialView(
+      window.location.pathname,
+      read("9a-view-v1", null),
+      read(SESSION, {}).page,
+    );
+  });
+  const [menu, setMenu] = useState(false),
+    [now, setNow] = useState(Date.now()),
+    [storageError, setStorageError] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null),
+    [returnToMenu, setReturnToMenu] = useState(false),
+    [startError, setStartError] = useState(false),
+    [questionNavigator, setQuestionNavigator] = useState(false);
+  useEffect(() => {
+    fetch("./data/questions.json")
+      .then((r) => {
+        if (!r.ok) throw Error("bank");
+        return r.json();
+      })
+      .then(setBank)
+      .catch(() => setFailure(true));
+  }, []);
+  useEffect(() => {
+    if (!write(PROGRESS, progress)) setStorageError(true);
+  }, [progress]);
+  useEffect(() => {
+    if (!write(SESSION, session)) setStorageError(true);
+  }, [session]);
+  useEffect(() => {
+    write("9a-view-v1", view);
+    document.title =
+      view === "about"
+        ? "O projektu | 9A Radio škola"
+        : "Postani radioamater – priprema za ispit | 9A Radio škola";
+  }, [view]);
+  useEffect(() => {
+    const onPopState = () => {
+      setView(
+        window.location.pathname.endsWith("/o-projektu.html")
+          ? "about"
+          : "landing",
+      );
+      setMenu(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  useEffect(() => {
+    write("9a-selection-v1", selection);
+  }, [selection]);
+  useEffect(() => {
+    document.documentElement.dataset.mode = "dark";
+    document.documentElement.style.colorScheme = "dark";
+  }, []);
+  useEffect(() => {
+    if (session.page !== "question" || session.mode !== "exam") return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const wake = () => setNow(Date.now());
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake);
+    };
+  }, [session.page, session.mode, session.section]);
+  const byId = useMemo(
+    () => new Map((bank?.questions ?? []).map((q) => [q.id, q])),
+    [bank],
+  );
+  const questions = useMemo(
+    () => session.ids.map((id) => byId.get(id)).filter(Boolean),
+    [session.ids, byId],
+  );
+  const validSession = bank && questions.length === session.ids.length;
+  const q = validSession ? questions[session.index] : null;
+  const categoryName = (id) =>
+    bank?.categories.find((c) => c.id === id)?.name ?? id;
+  const sectionItems = sectionQuestions(session, questions);
+  const unansweredInSection = sectionItems.filter((item) => !item.answered).length;
+  const sectionMistakes = sectionMistakeIndexes(session, questions);
+  const sectionUnanswered = sectionUnansweredIndexes(session, questions);
+  const sectionReview = session.sectionReviewKind === "unanswered" ? sectionUnanswered : sectionMistakes;
+  const finishSection = (current) => submitExamSection(current, questions);
+  useEffect(() => {
+    if (
+      validSession &&
+      questions.length &&
+      session.mode === "exam" &&
+      session.page === "question" &&
+      session.section &&
+      examSectionRemaining(session.section, now) === 0
+    ) {
+      setQuestionNavigator(false);
+      setConfirmAction(null);
+      setReturnToMenu(false);
+      setSession((prev) => prev.page === "question" && prev.section ? finishSection(prev) : prev);
+    }
+  }, [now, session.mode, session.page, session.section, validSession]);
+  const updateSelection = (key, value) =>
+    setSelection((prev) => ({
+      ...prev,
+      [key]: value,
+      ...(["cls", "category"].includes(key)
+        ? {
+            topic: "all",
+          }
+        : {}),
+    }));
+  const showView = (nextView) => {
+    const nextPath = pathForView(window.location.href, nextView);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, "", nextPath);
+    }
+    setView(nextView);
+    setMenu(false);
+    window.scrollTo(0, 0);
+  };
+  const followMenuLink = (event, nextView) => {
+    if (
+      event.defaultPrevented || event.button !== 0 || event.metaKey ||
+      event.ctrlKey || event.shiftKey || event.altKey
+    ) return;
+    event.preventDefault();
+    showView(nextView);
+  };
+  const confirmFromMenu = (action) => {
+    setMenu(false);
+    setReturnToMenu(true);
+    setConfirmAction(action);
+  };
+  const start = (type) => {
+    const pool = bank.questions.filter((item) => item.class === selection.cls);
+    let list;
+    if (type === "exam") {
+      try {
+        const source = [...bank.questions].sort(
+          (a, b) =>
+            (a.provenance?.questionNumber ??
+              Number(a.id.match(/\d+/)?.[0]) ??
+              Infinity) -
+              (b.provenance?.questionNumber ??
+                Number(b.id.match(/\d+/)?.[0]) ??
+                Infinity) || a.id.localeCompare(b.id),
+        );
+        list =
+          selection.examOrder === "random"
+            ? makeExam(source, selection.cls)
+            : makeExam(source, selection.cls, () => 0.999999);
+      } catch {
+        setStartError(true);
+        return;
+      }
+    } else {
+      list = practiceQuestions(
+        pool,
+        selection.category,
+        selection.focus,
+        progress,
+        selection.topic,
+      );
+      if (selection.order === "random") list = shuffle(list);
+      else
+        list.sort(
+          (a, b) =>
+            bank.categories.findIndex((c) => c.id === a.category) -
+              bank.categories.findIndex((c) => c.id === b.category) ||
+            (a.provenance?.questionNumber ??
+              Number(a.id.match(/\d+/)?.[0]) ??
+              Infinity) -
+              (b.provenance?.questionNumber ??
+                Number(b.id.match(/\d+/)?.[0]) ??
+                Infinity) ||
+            a.id.localeCompare(b.id),
+        );
+      if (selection.count !== "all")
+        list = list.slice(0, Number(selection.count));
+    }
+    setStartError(false);
+    setSession({
+      page: type === "exam" ? "intro" : "question",
+      mode: type,
+      cls: selection.cls,
+      ids: list.map((item) => item.id),
+      index: 0,
+      answers: {},
+      checked: false,
+      section: null,
+      recorded: false,
+    });
+    setView("app");
+    setMenu(false);
+    window.scrollTo(0, 0);
+  };
+  const practiceExamItems = (ids) => {
+    const practice = startExamPractice(session, ids);
+    if (!practice) return;
+    setSession(practice);
+    window.scrollTo(0, 0);
+  };
+  const returnToExam = () => {
+    const exam = restoreExamResult(session);
+    if (!exam) return;
+    setSession(exam);
+    window.scrollTo(0, 0);
+  };
+  const moveReview = (step) => {
+    setSession((prev) => ({
+      ...prev,
+      index: prev.index + step,
+    }));
+    window.scrollTo(0, 0);
+  };
+  const home = () => {
+    setSession(emptySession);
+    setView("config");
+    setMenu(false);
+    window.scrollTo(0, 0);
+  };
+  const answer = (id) => {
+    if (
+      !q ||
+      session.checked ||
+      (session.mode === "exam" && examSectionRemaining(session.section) === 0)
+    )
+      return;
+    setSession((prev) => ({
+      ...prev,
+      answers: {
+        ...prev.answers,
+        [q.id]: id,
+      },
+      checked: prev.mode === "study",
+    }));
+    if (session.mode === "study")
+      setProgress((prev) => recordAttempt(prev, q.id, id === q.correct));
+  };
+  const next = () => {
+    if (
+      session.mode === "exam" &&
+      examSectionRemaining(session.section) === 0
+    ) {
+      setSession(finishSection);
+      return;
+    }
+    if (
+      session.mode === "exam" &&
+      (session.index === questions.length - 1 ||
+        questions[session.index + 1].category !== q.category)
+    ) {
+      setConfirmAction("finish-section");
+      return;
+    }
+    if (session.index + 1 >= questions.length) {
+      setSession((s) => ({
+        ...s,
+        page: "result",
+      }));
+    } else
+      setSession((s) => ({
+        ...s,
+        index: s.index + 1,
+        checked: false,
+      }));
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    if (
+      session.page !== "result" ||
+      session.mode !== "exam" ||
+      session.recorded ||
+      !validSession
+    )
+      return;
+    const recordedIds = session.recordedIds || [];
+    setProgress(
+      (prev) =>
+        recordExamAttempts(prev, questions, session.answers, recordedIds)
+          .progress,
+    );
+    setSession((prev) => ({
+      ...prev,
+      recorded: true,
+      recordedIds: [
+        ...new Set([
+          ...recordedIds,
+          ...questions
+            .filter((item) => Object.hasOwn(session.answers, item.id))
+            .map((item) => item.id),
+        ]),
+      ],
+    }));
+  }, [session.page, session.mode, session.recorded, validSession]);
+  const restart = (area) => {
+    setSession((prev) => {
+      const category = questions[prev.index]?.category;
+      const ids = area
+        ? questions.filter((x) => x.category === category).map((x) => x.id)
+        : prev.ids;
+      const answers = {
+        ...prev.answers,
+      };
+      ids.forEach((id) => delete answers[id]);
+      const recordedIds = (
+        prev.recordedIds ?? (prev.recorded ? Object.keys(prev.answers) : [])
+      ).filter((id) => !ids.includes(id));
+      const index = area
+        ? questions.findIndex((x) => x.category === category)
+        : 0;
+      return {
+        ...prev,
+        index,
+        answers,
+        recordedIds,
+        checked: false,
+        section: null,
+        page: prev.mode === "exam" ? "intro" : "question",
+        recorded: false,
+      };
+    });
+    setMenu(false);
+  };
+  const confirmOptions = {
+    "finish-section": {
+      title: "Završiti područje?",
+      description: unansweredInSection
+        ? `Neodgovorena pitanja: ${unansweredInSection}. Nakon predaje odgovore više ne možeš mijenjati.`
+        : "Nakon predaje odgovore više ne možeš mijenjati.",
+      actionLabel: "Završi područje",
+    },
+    "start-study": {
+      title: "Započeti novu vježbu?",
+      description: "Trenutačna vježba ili ispit bit će zatvoreni. Spremljeni napredak ostaje.",
+      actionLabel: "Započni novu vježbu",
+    },
+    "start-exam": {
+      title: "Započeti novi ispit?",
+      description: "Trenutačna vježba ili ispit bit će zatvoreni. Spremljeni napredak ostaje.",
+      actionLabel: "Započni novi ispit",
+    },
+    area: {
+      title: "Ponoviti ovo područje?",
+      description:
+        "Odgovori u ovom području bit će izbrisani iz trenutačne vježbe. Spremljeni napredak ostaje.",
+      actionLabel: "Ponovi područje",
+    },
+    all: {
+      title: "Ponoviti cijelu vježbu?",
+      description:
+        "Odgovori u trenutačnoj vježbi ili ispitu bit će izbrisani. Spremljeni napredak ostaje.",
+      actionLabel: "Ponovi ispočetka",
+    },
+    home: {
+      title: "Vratiti se na početnu?",
+      description:
+        "Trenutačna vježba ili ispit bit će zatvoreni. Spremljeni napredak ostaje.",
+      actionLabel: "Vrati se na početnu",
+    },
+    clear: {
+      title: "Obrisati napredak?",
+      description:
+        "Spremljeni rezultati na ovom uređaju bit će izbrisani. Trenutačna vježba ostaje otvorena.",
+      actionLabel: "Obriši napredak",
+    },
+  };
+  const confirmChoice = confirmOptions[confirmAction];
+  const executeConfirmedAction = () => {
+    if (confirmAction === "finish-section") setSession((prev) => prev.section ? finishSection(prev) : prev);
+    else if (confirmAction === "start-study") start("study");
+    else if (confirmAction === "start-exam") start("exam");
+    else if (confirmAction === "area") restart(true);
+    else if (confirmAction === "all") restart(false);
+    else if (confirmAction === "home") home();
+    else if (confirmAction === "clear") setProgress({});
+    setConfirmAction(null);
+    setReturnToMenu(false);
+  };
+  const requestStart = (type) => {
+    if (needsStartConfirmation(session)) setConfirmAction(`start-${type}`);
+    else start(type);
+  };
+  const eligible =
+    bank?.questions.filter(
+      (item) =>
+        item.class === selection.cls && item.reviewStatus === "verified",
+    ) ?? [];
+  const topics = (bank?.subcategories ?? []).filter(
+    (t) =>
+      t.category === selection.category &&
+      eligible.some((item) => item.subcategory === t.id),
+  );
+  const available = bank
+    ? practiceQuestions(
+        eligible,
+        selection.category,
+        selection.focus,
+        progress,
+        selection.topic,
+      )
+    : [];
+  const live =
+    session.mode === "study"
+      ? learningProgress(questions, session.answers)
+      : null;
+  const reviewingSection = session.page === "section-review";
+  const reviewing = session.page === "review" || reviewingSection;
+  const revealed = reviewing || (session.mode === "study" && session.checked),
+    selected = q ? session.answers[q.id] : null,
+    lesson = q ? reviewedLesson(q) : null;
+  const examRules = EXAM_RULES[session.cls || selection.cls];
+  const remaining = session.section
+    ? Math.ceil(examSectionRemaining(session.section, now) / 1000)
+    : 0;
+  const labelNext =
+    session.mode === "exam" &&
+    (session.index === questions.length - 1 ||
+      questions[session.index + 1]?.category !== q?.category)
+      ? "Završi područje"
+      : session.index === questions.length - 1
+        ? "Završi"
+        : "Sljedeće pitanje";
+  const result =
+    bank && session.page === "result"
+      ? score(questions, session.answers)
+      : null;
+  const followUp =
+    result && session.mode === "exam"
+      ? examFollowUp(questions, session.answers)
+      : null;
+  const sections = result
+    ? sectionResults(
+        questions,
+        session.answers,
+        bank.categories.map((c) => c.id),
+        examRules.threshold,
+      )
+    : null;
+  const completedQuestions = questions.filter((item) => item.category === session.completedCategory);
+  const completedResult = validSession && session.page === "section-result" && completedQuestions.length
+    ? score(completedQuestions, session.answers)
+    : null;
+  const completedPassed = completedResult && completedResult.correct * 100 >= examRules.threshold * completedResult.total;
+  const reviewPosition = reviewingSection ? sectionReview.indexOf(session.index) : session.index;
+  const reviewLength = reviewingSection ? sectionReview.length : questions.length;
+  const nextAction = !reviewing && (session.mode === "exam" || revealed) && (
+    <Button
+      key="next"
+      width={isNarrow ? "100%" : undefined}
+      label={labelNext}
+      variant="primary"
+      size="lg"
+      onClick={next}
+    />
+  );
+  const previousAction = !reviewing &&
+    session.mode === "exam" &&
+    session.index > 0 &&
+    questions[session.index - 1]?.category === q?.category && (
+      <Button
+        key="previous"
+        label="Prethodno"
+        onClick={() =>
+          setSession((s) => ({
+            ...s,
+            index: s.index - 1,
+          }))
+        }
+      />
+    );
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode="dark">
+      <Section variant="app-shell" padding={0} minHeight="100dvh">
+        <AppHeader menuOpen={menu} onHome={() => showView("landing")} onMenu={() => setMenu(true)} />
+        <Dialog
+          isOpen={menu}
+          onOpenChange={setMenu}
+          variant="fullscreen"
+          padding={4}
+        >
+          <Layout
+            contentWidth="45rem"
+            header={
+              <DialogHeader
+                title="Izbornik"
+                hasDivider={false}
+                endContent={
+                  <Button
+                    label="Zatvori"
+                    variant="secondary"
+                    onClick={() => setMenu(false)}
+                  />
+                }
+              />
+            }
+            content={
+              <LayoutContent label="Postavke i radnje" padding={4}>
+                <VStack gap={10}>
+                  <VStack gap={2}>
+                    <Heading level={2}>9A Radio škola</Heading>
+                    <Link href="./" isStandalone onClick={(event) => followMenuLink(event, "landing")}>
+                      Početna stranica
+                    </Link>
+                    <Link href="./o-projektu.html" isStandalone onClick={(event) => followMenuLink(event, "about")}>
+                      O projektu
+                    </Link>
+                    {session.page !== "home" && (
+                      <Button
+                        label="Nastavi učenje"
+                        onClick={() => showView("app")}
+                      />
+                    )}
+                  </VStack>
+                  <VStack gap={4}>
+                    <Heading level={2}>Učenje</Heading>
+                    <Text as="p" type="supporting">
+                      Nakon odgovora odmah vidiš točan odgovor i objašnjenje,
+                      ako je dostupno.
+                    </Text>
+                    <Segments
+                      label="Redoslijed pitanja"
+                      value={selection.order}
+                      options={[
+                        choice("source", "Po materijalima"),
+                        choice("random", "Nasumično"),
+                      ]}
+                      onChange={(v) => updateSelection("order", v)}
+                    />
+                    <Text as="p" type="supporting">
+                      Nasumično izmiješa pitanja za sljedeću vježbu.
+                    </Text>
+                    <Choices
+                      label="Koja pitanja želiš?"
+                      value={selection.focus}
+                      options={[
+                        choice("all", "Sva"),
+                        choice("mistakes", "Netočni odgovori"),
+                        choice("due", "Za ponavljanje"),
+                      ]}
+                      onChange={(v) => updateSelection("focus", v)}
+                    />
+                    <Text as="p" type="supporting">
+                      Netočni odgovori: pitanja koja si zadnji put pogrešno
+                      riješio. Za ponavljanje: pitanja koja je vrijeme ponovno
+                      vježbati.
+                    </Text>
+                    <Choices
+                      label="Broj pitanja"
+                      value={selection.count}
+                      options={[
+                        choice("all", "Sva"),
+                        choice("10", "10"),
+                        choice("20", "20"),
+                        choice("40", "40"),
+                      ]}
+                      onChange={(v) => updateSelection("count", v)}
+                    />
+                    <Text as="p" type="supporting">
+                      Ove postavke vrijede kad započneš novu vježbu.
+                    </Text>
+                  </VStack>
+                  <VStack gap={4}>
+                    <Heading level={2}>Probni ispit</Heading>
+                    <Text as="p" type="supporting">
+                      Rješavaš pitanja na vrijeme. Rezultat vidiš nakon svakog područja.
+                    </Text>
+                    <Segments
+                      label="Odabir pitanja za ispit"
+                      value={selection.examOrder}
+                      options={[
+                        choice("random", "Nasumično"),
+                        choice("source", "Po materijalima"),
+                      ]}
+                      onChange={(v) => updateSelection("examOrder", v)}
+                    />
+                    <Text as="p" type="supporting">
+                      Odabir vrijedi kad započneš novi probni ispit.
+                    </Text>
+                  </VStack>
+                  {session.page !== "home" && (
+                    <VStack gap={4}>
+                      <Heading level={2}>Trenutačna vježba</Heading>
+                      <Button
+                        label="Ponovi ovo područje"
+                        onClick={() => confirmFromMenu("area")}
+                      />
+                      <Text as="p" type="supporting">
+                        Vrati se na prvo pitanje područja. Spremljeni napredak
+                        ostaje.
+                      </Text>
+                      <Button
+                        label="Ponovi cijelu vježbu ili ispit"
+                        onClick={() => confirmFromMenu("all")}
+                      />
+                      <Text as="p" type="supporting">
+                        Započni trenutačni skup ispočetka. Spremljeni napredak
+                        ostaje.
+                      </Text>
+                      <Button
+                        label="Nova vježba ili ispit"
+                        onClick={() => confirmFromMenu("home")}
+                      />
+                    </VStack>
+                  )}
+                  <VStack gap={2}>
+                    <Heading level={2}>Napredak</Heading>
+                    <Text as="p" type="supporting">
+                      Rezultati se spremaju na ovom uređaju. Brisanjem gubiš
+                      spremljene rezultate.
+                    </Text>
+                    <Button
+                      label="Obriši napredak"
+                      variant="destructive"
+                      onClick={() => confirmFromMenu("clear")}
+                    />
+                  </VStack>
+                </VStack>
+              </LayoutContent>
+            }
+          />
+        </Dialog>
+        <Dialog
+          isOpen={questionNavigator && session.page === "question" && session.mode === "exam"}
+          onOpenChange={setQuestionNavigator}
+          variant="fullscreen"
+          padding={4}
+        >
+          <Layout
+            contentWidth="45rem"
+            header={<DialogHeader title="Pitanja u području" hasDivider={false} endContent={<Button label="Zatvori" onClick={() => setQuestionNavigator(false)} />} />}
+            content={
+              <LayoutContent label="Pregled pitanja" padding={4}>
+                <VStack gap={4}>
+                  <Text as="p">Odgovoreno {sectionItems.length - unansweredInSection} od {sectionItems.length} · Bez odgovora {unansweredInSection}</Text>
+                  <Text as="p" type="supporting">✓ odgovoreno · ○ bez odgovora</Text>
+                  <Text as="p" role="timer">Preostalo {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</Text>
+                  <HStack gap={2} wrap="wrap">
+                    {sectionItems.map((item, number) => (
+                      <Button
+                        key={item.index}
+                        label={`Pitanje ${number + 1}, ${item.answered ? "odgovoreno" : "bez odgovora"}${item.index === session.index ? ", trenutačno" : ""}`}
+                        aria-label={`Pitanje ${number + 1}, ${item.answered ? "odgovoreno" : "bez odgovora"}${item.index === session.index ? ", trenutačno" : ""}`}
+                        aria-current={item.index === session.index ? "step" : undefined}
+                        variant={item.index === session.index ? "primary" : item.answered ? "question-answered" : "secondary"}
+                        size="lg"
+                        onClick={() => {
+                          setSession((prev) => ({ ...prev, index: item.index }));
+                          setQuestionNavigator(false);
+                        }}
+                      >
+                        {number + 1} {item.answered ? "✓" : "○"}
+                      </Button>
+                    ))}
+                  </HStack>
+                  <Button label="Završi područje" onClick={() => { setQuestionNavigator(false); setConfirmAction("finish-section"); }} />
+                </VStack>
+              </LayoutContent>
+            }
+          />
+        </Dialog>
+        {confirmChoice && ["start-study", "start-exam"].includes(confirmAction) ? (
+          <Dialog
+            isOpen={true}
+            onOpenChange={(open) => { if (!open) setConfirmAction(null); }}
+            purpose="form"
+            padding={4}
+          >
+            <VStack gap={4}>
+              <DialogHeader title={confirmChoice.title} hasDivider={false} />
+              <Text as="p">{confirmChoice.description}</Text>
+              <VStack gap={3}>
+                <Button label={session.mode === "exam" ? "Nastavi ispit" : "Nastavi vježbu"} variant="primary" onClick={() => { setConfirmAction(null); showView("app"); }} />
+                <Button label={confirmChoice.actionLabel} variant="secondary" onClick={executeConfirmedAction} />
+                <Button label="Odustani" variant="ghost" onClick={() => setConfirmAction(null)} />
+              </VStack>
+            </VStack>
+          </Dialog>
+        ) : confirmChoice && (
+          <AlertDialog
+            isOpen={true}
+            onOpenChange={(open) => {
+              if (!open) {
+                setConfirmAction(null);
+                if (returnToMenu) setMenu(true);
+                setReturnToMenu(false);
+              }
+            }}
+            title={confirmChoice.title}
+            description={confirmChoice.description}
+            actionLabel={confirmChoice.actionLabel}
+            cancelLabel="Odustani"
+            onAction={executeConfirmedAction}
+          />
+        )}
+        <LayoutContent role="main" isScrollable={false} padding={0}>
+          <HStack width="100%" justify="center">
+            <VStack
+              width="100%"
+              maxWidth="70rem"
+              paddingInline={isNarrow ? 3 : 6}
+              paddingBlockStart={isNarrow ? 3 : 5}
+              paddingBlockEnd={10}
+            >
+              {storageError && (
+                <Banner
+                  status="error"
+                  title="Napredak nije moguće spremiti na ovom uređaju."
+                  role="alert"
+                />
+              )}
+              {startError && (
+                <Banner
+                  status="error"
+                  title="Probni ispit nije dostupan"
+                  description="Nema dovoljno provjerenih pitanja u svim područjima."
+                />
+              )}
+              {view === "landing" ? (
+                <Landing
+                  onStart={() => showView("config")}
+                  onResume={
+                    session.page !== "home" ? () => showView("app") : null
+                  }
+                  onAbout={() => showView("about")}
+                />
+              ) : view === "about" ? (
+                <About onStart={() => showView("config")} />
+              ) : failure ? (
+                <section>
+                  <Heading level={1}>Podaci nisu dostupni</Heading>
+                  <Text as="p">
+                    Poveži se s internetom i ponovno učitaj aplikaciju.
+                  </Text>
+                </section>
+              ) : !bank ? (
+                <Text as="p">Učitavanje…</Text>
+              ) : !validSession ? (
+                <section>
+                  <Heading level={1}>Spremljena vježba nije dostupna</Heading>
+                  <Button label="Početna stranica" onClick={home} />
+                </section>
+              ) : view === "config" || session.page === "home" ? (
+                <section>
+                  <VStack paddingBlockEnd={isNarrow ? 4 : 6}>
+                    <VStack paddingBlockEnd={isNarrow ? 0.5 : 1} gap={2}>
+                      <Text as="p" type="supporting" weight="bold">
+                        RADIOAMATERSKI ISPIT
+                      </Text>
+                      <Heading level={1}>Priprema za ispit</Heading>
+                      <Text as="p" type="body" color="secondary">
+                        Odaberi razred i započni učenje.
+                      </Text>
+                    </VStack>
+                  </VStack>
+                  <Grid
+                    columns={isHomeStacked ? 1 : 3}
+                    gap={isHomeStacked ? 5 : 10}
+                  >
+                    <GridSpan columns={isHomeStacked ? 1 : 2}>
+                      <VStack gap={8}>
+                        <Segments
+                          label="Ispitni razred"
+                          value={selection.cls}
+                          options={[
+                            choice("A", "A razred"),
+                            choice("P", "P razred"),
+                          ]}
+                          onChange={(v) => updateSelection("cls", v)}
+                        />
+                        <TabList
+                          role="tablist"
+                          aria-label="Način pripreme"
+                          value={
+                            selection.homeTab === "exam" ? "exam" : "study"
+                          }
+                          onChange={(value) =>
+                            updateSelection("homeTab", value)
+                          }
+                          layout="fill"
+                          size="lg"
+                          hasDivider
+                        >
+                          <Tab
+                            value="study"
+                            label="Učenje i vježbanje"
+                            panelId="study-panel"
+                          />
+                          <Tab
+                            value="exam"
+                            label="Probni ispit"
+                            panelId="exam-panel"
+                          />
+                        </TabList>
+                        <section
+                          role="tabpanel"
+                          id="study-panel"
+                          aria-label="Učenje i vježbanje"
+                          hidden={selection.homeTab === "exam"}
+                        >
+                          <VStack gap={6}>
+                            <Choices
+                              label="Područje"
+                              value={selection.category}
+                              options={[
+                                choice("all", "Sva područja"),
+                                ...bank.categories.map((c) =>
+                                  choice(c.id, c.name),
+                                ),
+                              ]}
+                              onChange={(v) => updateSelection("category", v)}
+                            />
+                            {topics.length > 0 &&
+                              (topics.length <= 4 ? (
+                                <Choices
+                                  label="Tema"
+                                  value={selection.topic}
+                                  options={[
+                                    choice("all", "Sve teme"),
+                                    ...topics.map((t) => choice(t.id, t.name)),
+                                  ]}
+                                  onChange={(v) => updateSelection("topic", v)}
+                                />
+                              ) : (
+                                <Selector
+                                  label="Tema"
+                                  value={selection.topic}
+                                  options={[
+                                    choice("all", "Sve teme"),
+                                    ...topics.map((t) => choice(t.id, t.name)),
+                                  ]}
+                                  onChange={(v) => updateSelection("topic", v)}
+                                  width="100%"
+                                />
+                              ))}
+                            <Segments
+                              label="Redoslijed za učenje"
+                              value={selection.order}
+                              options={[
+                                choice("source", "Po materijalima"),
+                                choice("random", "Nasumično"),
+                              ]}
+                              onChange={(v) => updateSelection("order", v)}
+                            />
+                            <VStack gap={2}>
+                              <Choices
+                                label="Odabir pitanja"
+                                value={selection.focus}
+                                options={[
+                                  choice("all", "Sva"),
+                                  choice("mistakes", "Netočni odgovori"),
+                                  choice("due", "Za ponavljanje"),
+                                ]}
+                                onChange={(v) => updateSelection("focus", v)}
+                              />
+                              <Text as="p" type="supporting">
+                                Za ponavljanje: riješena pitanja koja je vrijeme
+                                ponovno vježbati.
+                              </Text>
+                            </VStack>
+                            <Choices
+                              label="Broj pitanja za učenje"
+                              value={selection.count}
+                              options={[
+                                choice("all", "Sva"),
+                                choice("10", "10"),
+                                choice("20", "20"),
+                                choice("40", "40"),
+                              ]}
+                              onChange={(v) => updateSelection("count", v)}
+                            />
+                            <Text as="p" type="body" color="secondary">
+                              {available.length} pitanja u odabiru
+                            </Text>
+                            <VStack gap={2}>
+                              <Button
+                                label="Uči i vježbaj"
+                                variant="primary"
+                                size="lg"
+                                width="100%"
+                                aria-describedby="study-description"
+                                onClick={() => requestStart("study")}
+                              />
+                              <Text
+                                id="study-description"
+                                as="p"
+                                type="supporting"
+                              >
+                                Bez vremenskog ograničenja. Nakon svakog
+                                odgovora vidiš točan odgovor i dostupno
+                                objašnjenje.
+                              </Text>
+                            </VStack>
+                          </VStack>
+                        </section>
+                        <section
+                          role="tabpanel"
+                          id="exam-panel"
+                          aria-label="Probni ispit"
+                          hidden={selection.homeTab !== "exam"}
+                        >
+                          <VStack gap={6}>
+                            <Segments
+                              label="Odabir za probni ispit"
+                              value={selection.examOrder}
+                              options={[
+                                choice("random", "Nasumično"),
+                                choice("source", "Po materijalima"),
+                              ]}
+                              onChange={(v) => updateSelection("examOrder", v)}
+                            />
+                            <VStack gap={2}>
+                              <Button
+                                label="Pokreni probni ispit"
+                                variant="primary"
+                                size="lg"
+                                width="100%"
+                                aria-describedby="exam-description"
+                                onClick={() => requestStart("exam")}
+                              />
+                              <Text
+                                id="exam-description"
+                                as="p"
+                                type="supporting"
+                              >
+                                Pitanja iz svih područja rješavaš na vrijeme.
+                                Rezultat vidiš nakon svakog područja i na kraju ispita.
+                              </Text>
+                            </VStack>
+                          </VStack>
+                        </section>
+                      </VStack>
+                    </GridSpan>
+                    <StackItem crossAlignSelf="start">
+                      <Card
+                        role="complementary"
+                        aria-label="Napredak"
+                        padding={5}
+                      >
+                        <VStack gap={3}>
+                          <Heading level={2}>
+                            Napredak · {selection.cls}
+                          </Heading>
+                          <Text as="p">
+                            <strong>
+                              {eligible.filter((x) => progress[x.id]).length}
+                            </strong>{" "}
+                            / {eligible.length} pitanja isprobano
+                          </Text>
+                          <Text as="p">
+                            <strong>
+                              {eligible.reduce(
+                                (n, x) => n + (progress[x.id]?.correct || 0),
+                                0,
+                              )}
+                            </strong>{" "}
+                            točnih ·{" "}
+                            <strong>
+                              {eligible.reduce(
+                                (n, x) => n + (progress[x.id]?.incorrect || 0),
+                                0,
+                              )}
+                            </strong>{" "}
+                            netočnih
+                          </Text>
+                          <Button
+                            label="Obriši napredak"
+                            variant="ghost"
+                            onClick={() => setConfirmAction("clear")}
+                          />
+                        </VStack>
+                      </Card>
+                    </StackItem>
+                  </Grid>
+                </section>
+              ) : session.page === "intro" && q ? (
+                <HStack justify="center">
+                  <VStack as="section" width="100%" maxWidth="47.5rem" gap={4}>
+                    <Text as="p" type="supporting" weight="bold">
+                      PROBNI ISPIT · {session.cls} RAZRED
+                    </Text>
+                    <Heading level={1}>{categoryName(q.category)}</Heading>
+                    <Text as="p">
+                      Vrijeme za područje: {examRules.minutes[q.category]}{" "}
+                      minuta.
+                    </Text>
+                    <Text as="p" type="body" color="secondary">
+                      Odbrojavanje traje i nakon osvježavanja stranice.
+                    </Text>
+                    <Button
+                      label="Započni područje"
+                      variant="primary"
+                      size="lg"
+                      onClick={() => {
+                        setNow(Date.now());
+                        setSession((s) => ({
+                          ...s,
+                          page: "question",
+                          section: startExamSection(s.cls, q.category),
+                        }));
+                      }}
+                    />
+                  </VStack>
+                </HStack>
+              ) : (session.page === "question" || reviewing) && q ? (
+                <HStack justify="center">
+                  <VStack as="section" width="100%" maxWidth="47.5rem">
+                    <HStack justify="between">
+                      <Text type="supporting" weight="bold">
+                        {reviewing
+                          ? "PREGLED ODGOVORA"
+                          : session.mode === "study"
+                            ? "UČENJE"
+                            : "PROBNI ISPIT"}{" "}
+                        · {session.cls}
+                      </Text>
+                      <Text type="supporting" weight="bold">
+                        {session.index + 1} / {questions.length}
+                      </Text>
+                    </HStack>
+                    <VStack gap={2} paddingBlockStart={2}>
+                      <ProgressBar
+                        label="Napredak kroz pitanja"
+                        value={session.index + 1}
+                        max={questions.length}
+                        isLabelHidden
+                        variant="accent"
+                      />
+                      {reviewing ? (
+                        selected == null ? (
+                          <Text as="p" type="supporting">
+                            Bez odgovora
+                          </Text>
+                        ) : null
+                      ) : live ? (
+                        <HStack gap={3} justify="between" aria-live="polite">
+                          <Text type="supporting">
+                            Točno{" "}
+                            <Text type="inherit" weight="bold" color="primary">
+                              {live.correct}
+                            </Text>
+                          </Text>
+                          <Text type="supporting">
+                            Netočno{" "}
+                            <Text type="inherit" weight="bold" color="primary">
+                              {live.incorrect}
+                            </Text>
+                          </Text>
+                          <Text type="supporting">
+                            Uspješnost{" "}
+                            <Text type="inherit" weight="bold" color="primary">
+                              {live.percent} %
+                            </Text>
+                          </Text>
+                        </HStack>
+                      ) : (
+                        <Text as="p" type="body" color="secondary" role="timer">
+                          Preostalo {Math.floor(remaining / 60)}:
+                          {String(remaining % 60).padStart(2, "0")}
+                        </Text>
+                      )}
+                      {!reviewing && session.mode === "exam" && (
+                        <HStack paddingBlockStart={2}>
+                          <Button label={`Pregled pitanja (${sectionItems.length - unansweredInSection}/${sectionItems.length})`} size="sm" onClick={() => setQuestionNavigator(true)} />
+                        </HStack>
+                      )}
+                    </VStack>
+                    <VStack
+                      paddingBlockStart={isNarrow ? 6 : 8}
+                      paddingBlockEnd={isNarrow ? 1.5 : 2}
+                    >
+                      <Text
+                        as="p"
+                        display="block"
+                        type="supporting"
+                        weight="bold"
+                      >
+                        {categoryName(q.category)}
+                      </Text>
+                    </VStack>
+                    <Heading level={2} accessibilityLevel={1}>
+                      {q.question}
+                    </Heading>
+                    {questionImage(q) && (
+                      <VStack as="figure" paddingBlockStart={3} hAlign="start">
+                        <img
+                          src={questionImage(q).src}
+                          alt={questionImage(q).alt}
+                        />
+                      </VStack>
+                    )}
+                    <VStack paddingBlock={isNarrow ? 3 : 4}>
+                      <Grid
+                        columns={q.answers.some((a) => answerImage(a)) ? 2 : 1}
+                        gap={4}
+                      >
+                        {q.answers.map((a) => {
+                          const img = answerImage(a);
+                          return (
+                            <Button
+                              key={a.id}
+                              label={`${a.id} ${a.text || img?.alt || ""}${revealed && a.id === q.correct ? " — točan odgovor" : revealed && selected === a.id && a.id !== q.correct ? " — tvoj netočan odgovor" : ""}`}
+                              variant={
+                                revealed && a.id === q.correct
+                                  ? "answer-correct"
+                                  : revealed && selected === a.id
+                                    ? "answer-incorrect"
+                                    : "answer"
+                              }
+                              width="100%"
+                              onClick={() => answer(a.id)}
+                              isDisabled={revealed}
+                              aria-pressed={selected === a.id}
+                            >
+                              <HStack
+                                as="span"
+                                gap={3}
+                                vAlign="center"
+                                width="100%"
+                                paddingInlineEnd={8}
+                              >
+                                <b>{a.id}</b>
+                                <StackItem as="span" size="fill">
+                                  {a.text && (
+                                    <Text type="inherit">{a.text}</Text>
+                                  )}
+                                  {img && <img src={img.src} alt={img.alt} />}
+                                </StackItem>
+                                <StackItem
+                                  as="span"
+                                  size="static"
+                                  aria-hidden="true"
+                                >
+                                  <HStack as="span" width="1.5em" justify="center">
+                                    {revealed && a.id === q.correct ? (
+                                      <Icon icon="check" color="inherit" size="md" />
+                                    ) : revealed && selected === a.id && a.id !== q.correct ? (
+                                      <Icon icon="close" color="inherit" size="md" />
+                                    ) : null}
+                                  </HStack>
+                                </StackItem>
+                              </HStack>
+                            </Button>
+                          );
+                        })}
+                      </Grid>
+                    </VStack>
+                    <HStack gap={2} wrap="wrap" justify="end">
+                      {isNarrow
+                        ? [nextAction, previousAction]
+                        : [previousAction, nextAction]}
+                    </HStack>
+                    {reviewing && (
+                      <VStack gap={2}>
+                        {reviewPosition > 0 && (
+                          <Button
+                            label="Prethodno pitanje"
+                            onClick={() => reviewingSection ? setSession((prev) => ({ ...prev, index: sectionReview[reviewPosition - 1] })) : moveReview(-1)}
+                          />
+                        )}{" "}
+                        {reviewPosition < reviewLength - 1 && (
+                          <Button
+                            label="Sljedeće pitanje"
+                            variant="primary"
+                            onClick={() => reviewingSection ? setSession((prev) => ({ ...prev, index: sectionReview[reviewPosition + 1] })) : moveReview(1)}
+                          />
+                        )}
+                        <Button
+                          label="Povratak na rezultat"
+                          onClick={() =>
+                            setSession((prev) => ({
+                              ...prev,
+                              page: reviewingSection ? "section-result" : "result",
+                            }))
+                          }
+                        />
+                      </VStack>
+                    )}
+                    {revealed && lesson && (
+                      <VStack paddingBlockStart={isNarrow ? 3 : 4}>
+                        <Section variant="information-panel" padding={isNarrow ? 3 : 4}>
+                          <VStack as="article" gap={2}>
+                            <Heading level={2}>{lesson.title}</Heading>
+                            {lesson.paragraphs.map((p, i) => (
+                              <Text as="p" display="block" key={i}>
+                                {p}
+                              </Text>
+                            ))}
+                            {lesson.source && (
+                              <Link
+                                href={lesson.source}
+                                isExternalLink
+                                isStandalone
+                                newTabLabel="(otvara se u novoj kartici)"
+                              >
+                                {lesson.sourceReference || "Izvor"}
+                              </Link>
+                            )}
+                          </VStack>
+                        </Section>
+                      </VStack>
+                    )}
+                  </VStack>
+                </HStack>
+              ) : session.page === "question" ? (
+                <section>
+                  <Heading level={1}>Nema pitanja u ovom odabiru.</Heading>
+                  <Button label="Početna stranica" onClick={home} />
+                </section>
+              ) : completedResult ? (
+                <HStack justify="center">
+                  <VStack as="section" width="100%" maxWidth="47.5rem" gap={6}>
+                    <Text as="p" type="supporting" weight="bold">REZULTAT PODRUČJA</Text>
+                    <Heading level={1}>{categoryName(session.completedCategory)}</Heading>
+                    <Text type="display-1" weight="bold" hasTabularNumbers>{completedResult.percent} %</Text>
+                    <ResultCounts result={completedResult} showTotal />
+                    <HStack gap={3} wrap="wrap" vAlign="center">
+                      <Badge
+                        variant={completedPassed ? "success" : "error"}
+                        label={completedPassed ? "Zadovoljen prag" : "Ispod praga"}
+                      />
+                      <Text type="body" color="secondary">Potrebno je {examRules.threshold} %.</Text>
+                    </HStack>
+                    <VStack gap={3}>
+                      <Button
+                        label={`Pogledaj pogreške (${sectionMistakes.length})`}
+                        size="lg"
+                        isDisabled={!sectionMistakes.length}
+                        onClick={() => setSession((prev) => ({ ...prev, page: "section-review", sectionReviewKind: "mistakes", index: sectionMistakes[0] }))}
+                      />
+                      <Button
+                        label={`Pogledaj preskočena pitanja (${sectionUnanswered.length})`}
+                        size="lg"
+                        isDisabled={!sectionUnanswered.length}
+                        onClick={() => setSession((prev) => ({ ...prev, page: "section-review", sectionReviewKind: "unanswered", index: sectionUnanswered[0] }))}
+                      />
+                      <Button
+                        label={session.nextIndex < 0 ? "Ukupni rezultat" : "Sljedeće područje"}
+                        variant="primary"
+                        size="lg"
+                        onClick={() => { setSession(continueExam); window.scrollTo(0, 0); }}
+                      />
+                    </VStack>
+                  </VStack>
+                </HStack>
+              ) : result ? (
+                <HStack justify="center">
+                  <VStack as="section" width="100%" maxWidth="47.5rem" gap={session.mode === "exam" ? 6 : 4}>
+                    <Text as="p" type="supporting" weight="bold">
+                      {session.mode === "exam"
+                        ? "PROBNI ISPIT"
+                        : "VJEŽBA JE ZAVRŠENA"}
+                    </Text>
+                    <Heading level={1}>
+                      {session.mode === "exam"
+                        ? sections.passed
+                          ? "Zadovoljio si prag."
+                          : "Prag nije zadovoljen."
+                        : "Rezultat vježbe"}
+                    </Heading>
+                    <Text type="display-1" weight="bold" hasTabularNumbers>
+                      {result.percent} %
+                    </Text>
+                    <ResultCounts result={result} />
+                    {session.mode === "exam" ? (
+                      <List
+                        header={<Heading level={2}>Rezultati po područjima</Heading>}
+                        edge="flush"
+                        hasDividers
+                      >
+                        {sections.sections.filter((x) => x.total).map((x) => (
+                          <ListItem
+                            key={x.category}
+                            label={<Text>{categoryName(x.category)}</Text>}
+                            description={
+                              <Badge
+                                variant={x.passed ? "success" : "error"}
+                                label={x.passed ? "Zadovoljen prag" : "Ispod praga"}
+                              />
+                            }
+                            endContent={<Text hasTabularNumbers>{x.correct} / {x.total} · {x.percent} %</Text>}
+                          />
+                        ))}
+                      </List>
+                    ) : (
+                      sections.sections.filter((x) => x.total).map((x) => (
+                        <Text as="p" key={x.category}>
+                          {categoryName(x.category)}: <strong>{x.correct}/{x.total}</strong> ({x.percent} %)
+                        </Text>
+                      ))
+                    )}
+                    {session.mode === "exam" && (
+                      <Text as="p" type="body" color="secondary">
+                        Za prolaz je potrebno {examRules.threshold} % u svakom području.
+                      </Text>
+                    )}
+                    {followUp && (
+                      <VStack gap={3}>
+                        {followUp.mistakes.length > 0 && (
+                          <Button
+                            label={`Vježbaj pogreške (${followUp.mistakes.length})`}
+                            variant="primary"
+                            size="lg"
+                            onClick={() => practiceExamItems(followUp.mistakes)}
+                          />
+                        )}
+                        <Button
+                          label="Pregled odgovora"
+                          variant={followUp.mistakes.length ? "secondary" : "primary"}
+                          size="lg"
+                          onClick={() => {
+                            setSession((prev) => ({
+                              ...prev,
+                              page: "review",
+                              index: 0,
+                            }));
+                            window.scrollTo(0, 0);
+                          }}
+                        />
+                        {followUp.unanswered.length > 0 && (
+                          <Button
+                            label={`Vježbaj neodgovorena (${followUp.unanswered.length})`}
+                            size="lg"
+                            onClick={() =>
+                              practiceExamItems(followUp.unanswered)
+                            }
+                          />
+                        )}
+                      </VStack>
+                    )}
+                    {restoreExamResult(session) && (
+                      <Button
+                        label="Povratak na rezultat ispita"
+                        variant="primary"
+                        onClick={returnToExam}
+                      />
+                    )}
+                    <Button
+                      label="Povratak na početnu"
+                      variant={
+                        session.mode === "exam" ? "ghost" : restoreExamResult(session) ? "secondary" : "primary"
+                      }
+                      onClick={home}
+                    />
+                  </VStack>
+                </HStack>
+              ) : null}
+            </VStack>
+          </HStack>
+        </LayoutContent>
+      </Section>
+    </Theme>
+  );
+}
+function SessionGate() {
+  const [state, setState] = useState("loading");
+  useEffect(
+    () =>
+      acquireSessionLock(navigator.locks, (next) => {
+        setState(next);
+        if (next === "active") announceCacheVersion();
+      }),
+    [],
+  );
+  if (state === "active") return <App />;
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode="dark">
+      <Section variant="app-shell" padding={0} minHeight="100dvh">
+        <AppHeader />
+        <Section padding={6}>
+        {state === "waiting" && <Banner status="warning" title="Učilica je otvorena u drugoj kartici" description="Zatvori drugu karticu i ovdje ćeš moći nastaviti učiti." />}
+        {state === "unsupported" && <Banner status="error" title="Učilicu nije moguće otvoriti" description="Otvori stranicu putem sigurne HTTPS veze u novijem pregledniku." />}
+        </Section>
+      </Section>
+    </Theme>
+  );
+}
+createRoot(document.getElementById("app")).render(<SessionGate />);
+function announceCacheVersion() {
+  const version = document.querySelector('meta[name="app-cache-version"]')?.content;
+  if (version)
+    navigator.serviceWorker?.controller?.postMessage({
+      type: "CACHE_CLIENT_VERSION",
+      version,
+    });
+}
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.addEventListener("controllerchange", announceCacheVersion);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") announceCacheVersion();
+  });
+  navigator.serviceWorker.register("./sw.js").then(announceCacheVersion).catch(() => {});
+}
