@@ -301,7 +301,6 @@ function PracticeReference({ topic, query, onQuery, onStartFiltered }) {
 }
 
 export function RadioPractice({ topic, headingRef, onResume, resumeLabel, runningExamNote, round, onRoundChange }) {
-  const callsigns = topic.id === "callsigns";
   const [tab, setTab] = useState(round ? "drill" : "reference");
   const [direction, setDirection] = useState(topic.directions[0].id);
   const [query, setQuery] = useState("");
@@ -350,7 +349,7 @@ export function RadioPractice({ topic, headingRef, onResume, resumeLabel, runnin
   }
 
   return (
-    <VStack gap={5} width="100%" maxWidth={callsigns ? "60rem" : "46rem"} style={{ marginInline: "auto" }}>
+    <VStack gap={5}>
       <VStack gap={2}>
         <Heading ref={headingRef} tabIndex={-1} level={1}>{topic.title}</Heading>
         <Text as="p" type="large" color="secondary" textWrap="pretty">{topic.description}</Text>

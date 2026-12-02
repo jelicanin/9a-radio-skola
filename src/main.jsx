@@ -995,19 +995,21 @@ function App() {
                   resumeLabel={resumeLabel}
                 />
               ) : Practice && isPractice ? (
-                <Practice
-                  key={view}
-                  topic={practiceModule.topic}
-                  headingRef={heading}
-                  onResume={canResume ? (event) => followMenuLink(event, "app") : undefined}
-                  resumeLabel={resumeLabel}
-                  runningExamNote={runningExamNote}
-                  round={topicRounds[view] ?? null}
-                  onRoundChange={(update) => setTopicRounds((previous) => ({
-                    ...previous,
-                    [view]: update(previous[view] ?? null),
-                  }))}
-                />
+                <VStack width="100%" maxWidth="63rem" style={{ marginInline: "auto" }}>
+                  <Practice
+                    key={view}
+                    topic={practiceModule.topic}
+                    headingRef={heading}
+                    onResume={canResume ? (event) => followMenuLink(event, "app") : undefined}
+                    resumeLabel={resumeLabel}
+                    runningExamNote={runningExamNote}
+                    round={topicRounds[view] ?? null}
+                    onRoundChange={(update) => setTopicRounds((previous) => ({
+                      ...previous,
+                      [view]: update(previous[view] ?? null),
+                    }))}
+                  />
+                </VStack>
               ) : contentError ? (
                 <section>
                   <Heading ref={heading} tabIndex={-1} level={1}>Podaci nisu dostupni</Heading>

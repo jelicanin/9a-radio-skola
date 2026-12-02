@@ -336,7 +336,7 @@ export function BandsReference({ headingRef, onResume, resumeLabel, runningExamN
   };
 
   return (
-    <VStack gap={5} width="100%" maxWidth="63rem" style={{ marginInline: "auto" }}>
+    <VStack gap={5}>
       <VStack gap={2}>
         <Heading ref={headingRef} tabIndex={-1} level={1}>{bandsReferenceTitle}</Heading>
         <Text as="p" type="large" color="secondary">{bandsReferenceDescription}</Text>
@@ -400,14 +400,12 @@ export function BandsReference({ headingRef, onResume, resumeLabel, runningExamN
       <section role="tabpanel" id="band-practice" aria-labelledby="band-practice-tab" tabIndex={0} hidden={tab !== "practice"}>
         {tab === "practice" && (
           <Suspense fallback={<Text as="p" role="status">Učitavanje vježbe…</Text>}>
-            <VStack gap={3} width="100%" maxWidth="46rem">
-              <BandPractice
-                licenseClass={practiceClass}
-                onClassChange={setPracticeClass}
-                round={round}
-                onRoundChange={onRoundChange}
-              />
-            </VStack>
+            <BandPractice
+              licenseClass={practiceClass}
+              onClassChange={setPracticeClass}
+              round={round}
+              onRoundChange={onRoundChange}
+            />
           </Suspense>
         )}
       </section>
