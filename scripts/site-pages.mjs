@@ -1,4 +1,5 @@
-import { PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
+import { operatingGuide } from "../data/operating-guide.mjs";
+import { OPERATING_GUIDE_FILE, PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
 import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
 import { callsignReferenceNote, callsignStatus } from "../src/callsign-practice.mjs";
@@ -45,6 +46,50 @@ function sourceList(sources) {
   return `<ul>${sources.map(([label, href]) =>
     `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`,
   ).join("")}</ul>`;
+}
+
+function guidePractice({ question, choices, answer }) {
+  return `<h3>Probaj samostalno</h3>
+    <p>${escapeHtml(question)}</p>
+    <ul>${choices.map(([label]) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>
+    <details><summary>Prikaži odgovor</summary><p>${escapeHtml(choices[answer][1])}</p></details>`;
+}
+
+function guideChapter({ id, title, lead, steps, example, terms, rule, practice }) {
+  return `<section aria-labelledby="${id}">
+    <h2 id="${id}" tabindex="-1">${escapeHtml(title)}</h2>
+    <p>${escapeHtml(lead)}</p>
+    <ol>${steps.map(([label, body]) =>
+      `<li><strong>${escapeHtml(label)}</strong> ${escapeHtml(body)}</li>`,
+    ).join("")}</ol>
+    ${example ? `<h3>${escapeHtml(example.title)}</h3><p>${escapeHtml(example.note)}</p>
+      <dl>${example.rows.map(([label, value]) =>
+        `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`,
+      ).join("")}</dl>` : ""}
+    ${terms ? `<h3>Pojmovi i kratice</h3><dl>${terms.map(([term, definition]) =>
+      `<dt>${escapeHtml(term)}</dt><dd>${escapeHtml(definition)}</dd>`,
+    ).join("")}</dl>` : ""}
+    <h3>${escapeHtml(rule.title ?? "Propisi u Hrvatskoj")}</h3>
+    <p>${escapeHtml(rule.text)}</p>
+    ${sourceList(rule.links)}
+    ${practice ? guidePractice(practice) : ""}
+    <p><a href="#sadrzaj-vodica">Na sadržaj vodiča</a></p>
+  </section>`;
+}
+
+export function createOperatingGuidePage(homeHtml) {
+  const { title, description, chapters, sources } = operatingGuide;
+  const content = `<main>
+    <a href="./">Početna stranica</a>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(description)}</p>
+    <nav id="sadrzaj-vodica" tabindex="-1" aria-label="Sadržaj vodiča"><ul>${chapters.map(({ id, title }) =>
+      `<li><a href="#${id}">${escapeHtml(title)}</a></li>`,
+    ).join("")}</ul></nav>
+    ${chapters.map(guideChapter).join("\n")}
+    <section><h2>Izvori i dalje čitanje</h2>${sourceList(sources)}</section>
+  </main>`;
+  return createStaticPage(homeHtml, title, description, content);
 }
 
 function callsignReferenceRow({ prefix, place, rules }, sources) {
@@ -109,6 +154,7 @@ export function createPracticePage(homeHtml, topicId) {
 
 export const staticPages = {
   "o-projektu.html": createAboutPage,
+  [OPERATING_GUIDE_FILE]: createOperatingGuidePage,
   ...Object.fromEntries(Object.entries(PRACTICE_PAGE_FILES).map(([topicId, file]) => [
     file, (homeHtml) => createPracticePage(homeHtml, topicId),
   ])),
