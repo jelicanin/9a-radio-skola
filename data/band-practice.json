@@ -1,0 +1,690 @@
+{
+  "status": "regulatory-review-draft",
+  "scope": "Reference-assisted practice for Croatian A and P licences with individual feedback.",
+  "sources": {
+    "table": {
+      "title": "NN 150/2022 · Dodatak 1, Tablica 1 za razred A, str. 13 PDF-a",
+      "url": "https://www.hakom.hr/UserDocsImages/2022/propisi/Pravilnik%20o%20amaterskim%20radijskim%20komunikacijama%20NN%20150_22.pdf#page=13"
+    },
+    "notes": {
+      "title": "NN 150/2022 · Dodatak 1, odjeljak 2.1, str. 15 PDF-a",
+      "url": "https://www.hakom.hr/UserDocsImages/2022/propisi/Pravilnik%20o%20amaterskim%20radijskim%20komunikacijama%20NN%20150_22.pdf#page=15"
+    },
+    "emission": {
+      "title": "NN 150/2022 · čl. 16. st. 1. i 2. te čl. 22. st. 2.",
+      "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/full/2022_12_150_2313.html"
+    },
+    "operating-plan": {
+      "title": "IARU Regija 1 · HF plan pojasa, 16. listopada 2020., str. 2",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2021/06/hf_r1_bandplan.pdf#page=2"
+    },
+    "table-upper": {
+      "title": "NN 150/2022 · Dodatak 1, nastavak Tablice 1 za A i svi retci za P, str. 14 PDF-a",
+      "url": "https://www.hakom.hr/UserDocsImages/2022/propisi/Pravilnik%20o%20amaterskim%20radijskim%20komunikacijama%20NN%20150_22.pdf#page=14"
+    },
+    "hf-notes": {
+      "title": "IARU Regija 1 · HF plan pojasa, napomene o bočnim pojasevima, str. 3",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2021/06/hf_r1_bandplan.pdf#page=3"
+    },
+    "vhf-2m": {
+      "title": "IARU Regija 1 · VHF Handbook 10.03, plan za 144–146 MHz",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/02/VHF_Handbook_V10_03_final.pdf#page=40"
+    },
+    "vhf-space": {
+      "title": "IARU Regija 1 · VHF Handbook 10.03, napomena (p) o svemirskoj komunikaciji",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/02/VHF_Handbook_V10_03_final.pdf#page=41"
+    },
+    "uhf-70cm": {
+      "title": "IARU Regija 1 · VHF Handbook 10.03, plan za 430–440 MHz",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/02/VHF_Handbook_V10_03_final.pdf#page=43"
+    },
+    "vhf-channel-examples": {
+      "title": "IARU Regija 1 · VHF Handbook 10.03, primjeri kanala FM",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/02/VHF_Handbook_V10_03_final.pdf#page=66"
+    },
+    "hf-60m": {
+      "title": "IARU Regija 1 · HF plan pojasa, segmenti na 60 m, str. 1",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2021/06/hf_r1_bandplan.pdf#page=1"
+    },
+    "class-pep": {
+      "title": "NN 150/2022 · Dodatak 1, odjeljak 2.2.1, str. 16 PDF-a",
+      "url": "https://www.hakom.hr/UserDocsImages/2022/propisi/Pravilnik%20o%20amaterskim%20radijskim%20komunikacijama%20NN%20150_22.pdf#page=16"
+    },
+    "emission-types": {
+      "title": "NN 150/2022 · Dodatak 1, odjeljci 2.3.1–2.3.2, vrste emisije",
+      "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/full/2022_12_150_2313.html"
+    },
+    "uhf-70cm-input": {
+      "title": "IARU Regija 1 · VHF Handbook 10.03, ulazne frekvencije repetitora na 70 cm",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/02/VHF_Handbook_V10_03_final.pdf#page=42"
+    }
+  },
+  "items": [
+    {
+      "id": "p-20m-gap",
+      "classes": [
+        "P"
+      ],
+      "kind": "frequency-lookup",
+      "frequencyHz": 14200000,
+      "allocationIds": [
+        "p-14040000-14150000",
+        "p-14280000-14350000"
+      ],
+      "prompt": "Koji redak Tablice 1 za razred P obuhvaća 14,200 MHz?",
+      "choices": [
+        {
+          "id": "gap",
+          "label": "Nijedan od dvaju redaka na 20 m."
+        },
+        {
+          "id": "lower",
+          "label": "Redak od 14,040 do 14,150 MHz."
+        },
+        {
+          "id": "upper",
+          "label": "Redak od 14,280 do 14,350 MHz."
+        }
+      ],
+      "correct": "gap",
+      "feedback": "Za razred P prvi redak završava na 14,150 MHz, a drugi počinje na 14,280 MHz. Frekvencija 14,200 MHz nalazi se između njih. Za razred A tablica navodi drukčije granice.",
+      "sourceIds": [
+        "table-upper"
+      ]
+    },
+    {
+      "id": "compare-145-pep",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "power-comparison",
+      "frequencyHz": 145000000,
+      "allocationIds": [
+        "a-144000000-146000000",
+        "p-144000000-146000000"
+      ],
+      "prompt": "Na 145 MHz, koju najveću vršnu snagu ovojnice (PEP) Tablica 1 navodi za svaki razred?",
+      "choices": [
+        {
+          "id": "a1500-p100",
+          "label": "A 1 500 W · P 100 W"
+        },
+        {
+          "id": "a100-p1500",
+          "label": "A 100 W · P 1 500 W"
+        },
+        {
+          "id": "both100",
+          "label": "A 100 W · P 100 W"
+        }
+      ],
+      "correct": "a1500-p100",
+      "feedback": "U oba razreda 145 MHz pripada pojasu 144–146 MHz. Tablica za taj pojas navodi 1 500 W za razred A i 100 W za razred P. Obje vrijednosti iskazane su kao vršna snaga ovojnice (PEP).",
+      "sourceIds": [
+        "table",
+        "table-upper"
+      ]
+    },
+    {
+      "id": "a-40m-service-status",
+      "classes": [
+        "A"
+      ],
+      "kind": "status-comparison",
+      "frequenciesHz": [
+        7050000,
+        7150000
+      ],
+      "allocationIds": [
+        "a-7000000-7100000",
+        "a-7100000-7200000"
+      ],
+      "prompt": "Za koju frekvenciju Tablica 1 u razredu A navodi sekundarni status amaterske službe?",
+      "choices": [
+        {
+          "id": "upper",
+          "label": "7,150 MHz"
+        },
+        {
+          "id": "lower",
+          "label": "7,050 MHz"
+        },
+        {
+          "id": "both",
+          "label": "Za obje frekvencije."
+        }
+      ],
+      "correct": "upper",
+      "feedback": "Na 7,150 MHz redak nosi oznaku S, sekundarna služba. Na 7,050 MHz oznaka je Pex. To je primarna služba u pojasu koji se većinom koristi za amatersku službu.",
+      "sourceIds": [
+        "table",
+        "notes"
+      ]
+    },
+    {
+      "id": "a-60m-eirp",
+      "classes": [
+        "A"
+      ],
+      "kind": "note-power",
+      "frequencyHz": 5360000,
+      "allocationIds": [
+        "a-5351500-5366500"
+      ],
+      "noteId": "7",
+      "prompt": "U pojasu koji obuhvaća 5,360 MHz, na koju se vrstu snage odnosi 15 W iz napomene 7?",
+      "choices": [
+        {
+          "id": "eirp",
+          "label": "EIRP · ekvivalentna izotropno izračena snaga"
+        },
+        {
+          "id": "pep",
+          "label": "PEP · vršna snaga ovojnice"
+        },
+        {
+          "id": "mean",
+          "label": "Srednja snaga odašiljača"
+        }
+      ],
+      "correct": "eirp",
+      "feedback": "Napomena 7 propisuje 15 W EIRP. To je ekvivalentna izotropno izračena snaga, koja uzima u obzir i dobitak antenskog sustava u odnosu na izotropni izvor.",
+      "sourceIds": [
+        "table",
+        "notes"
+      ]
+    },
+    {
+      "id": "p-47ghz-blank-power",
+      "classes": [
+        "P"
+      ],
+      "kind": "class-ceiling",
+      "frequencyHz": 47100000000,
+      "allocationIds": [
+        "p-47000000000-47200000000"
+      ],
+      "prompt": "U retku za razred P koji obuhvaća 47,100 GHz polje snage je prazno. Koju opću granicu snage za taj razred navodi Dodatak 1 u odjeljku 2.2.1?",
+      "choices": [
+        {
+          "id": "100-general",
+          "label": "Opću granicu od 100 W PEP za P."
+        },
+        {
+          "id": "unlimited",
+          "label": "Odredbu da P u ovom pojasu nema granicu."
+        },
+        {
+          "id": "150-band",
+          "label": "Ograničenje retka na 150 W PEP za P."
+        }
+      ],
+      "correct": "100-general",
+      "feedback": "Tablica u tom retku ne daje broj. Odjeljak 2.2.1 zasebno propisuje opću granicu od 100 W vršne snage ovojnice za razred P.",
+      "sourceIds": [
+        "table-upper",
+        "class-pep"
+      ]
+    },
+    {
+      "id": "qrp-centre-21mhz",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "plan-interpretation",
+      "frequencyHz": 21060000,
+      "allocationIds": [
+        "a-21000000-21450000",
+        "p-21000000-21450000"
+      ],
+      "prompt": "U planu IARU-a uz 21 060 kHz piše QRP. Što ti ta oznaka govori?",
+      "choices": [
+        {
+          "id": "centre",
+          "label": "Preporučeno središte rada malom snagom u CW segmentu."
+        },
+        {
+          "id": "class",
+          "label": "Granica hrvatskog razreda P."
+        },
+        {
+          "id": "permission",
+          "label": "Da na toj frekvenciji mogu odašiljati bez dozvole."
+        }
+      ],
+      "correct": "centre",
+      "feedback": "QRP je rad malom snagom, a CW ovdje znači Morseovu telegrafiju. Plan IARU-a pomaže pronaći aktivnost. Uvjete za razred provjeravaš u hrvatskoj Tablici 1.",
+      "sourceIds": [
+        "operating-plan",
+        "table",
+        "table-upper"
+      ]
+    },
+    {
+      "id": "p-upper-sideband-edge",
+      "classes": [
+        "P"
+      ],
+      "kind": "modeled-band-edge",
+      "frequencyHz": 14349000,
+      "offsetHz": 2700,
+      "allocationIds": [
+        "p-14280000-14350000"
+      ],
+      "prompt": "Radio prikazuje 14,349 MHz kao frekvenciju potisnutog nositelja. Pretpostavi da se gornji bočni pojas (USB) proteže 2,7 kHz iznad te frekvencije. Stane li cijeli signal u raspon od 14,280 do 14,350 MHz za razred P?",
+      "choices": [
+        {
+          "id": "outside",
+          "label": "Ne, gornji rub prelazi 14,350 MHz."
+        },
+        {
+          "id": "dial-inside",
+          "label": "Da, prikaz na radiju je unutar retka."
+        },
+        {
+          "id": "exact-edge",
+          "label": "Da, gornji rub je točno 14,350 MHz."
+        }
+      ],
+      "correct": "outside",
+      "feedback": "U modelu je gornji rub 14,349 MHz + 0,0027 MHz = 14,3517 MHz. Time prelazi granicu od 14,350 MHz. Za USB govor na 20 m IARU preporučuje da najviša frekvencija na prikazu bude 3 kHz ispod gornje granice. To ovdje daje 14,347 MHz.",
+      "sourceIds": [
+        "table-upper",
+        "emission",
+        "hf-notes"
+      ]
+    },
+    {
+      "id": "a-30m-emissions",
+      "classes": [
+        "A"
+      ],
+      "kind": "emission-note",
+      "frequencyHz": 10120000,
+      "allocationIds": [
+        "a-10100000-10150000"
+      ],
+      "noteId": "3",
+      "prompt": "Na 10,120 MHz redak Tablice 1 upućuje na napomenu 3. Koje dvije oznake emisije ona navodi?",
+      "choices": [
+        {
+          "id": "a1a-f1b",
+          "label": "A1A i F1B"
+        },
+        {
+          "id": "a3e-f3e",
+          "label": "A3E i F3E"
+        },
+        {
+          "id": "j3e-f3e",
+          "label": "J3E i F3E"
+        }
+      ],
+      "correct": "a1a-f1b",
+      "feedback": "Na 30 m napomena 3 dopušta A1A (Morseovu telegrafiju) i F1B (telegrafiju s izravnim ispisom uz frekvencijsku modulaciju). J3E je govor jednim bočnim pojasom s potisnutim nositeljem. Napomena 3 ne dopušta J3E ni ako signal stane unutar frekvencijskog raspona.",
+      "sourceIds": [
+        "table",
+        "notes",
+        "emission-types"
+      ]
+    },
+    {
+      "id": "70cm-note-two",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "interference-note",
+      "frequencyHz": 433900000,
+      "allocationIds": [
+        "a-430000000-440000000",
+        "p-430000000-440000000"
+      ],
+      "noteId": "2",
+      "prompt": "Tablica za 433,900 MHz navodi Pex i napomenu 2. Što napomena kaže o smetnjama od opreme za daljinsko upravljanje u tom podpojasu?",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Amaterska služba mora prihvatiti takve smetnje."
+        },
+        {
+          "id": "exclusive",
+          "label": "Pex znači da samo amateri koriste taj podpojas."
+        },
+        {
+          "id": "unlisted",
+          "label": "Napomena 2 ne obuhvaća tu frekvenciju."
+        }
+      ],
+      "correct": "accept",
+      "feedback": "433,900 MHz pripada podpojasu 433,05–434,79 MHz. Pex označava primarnu službu u pojasu koji se većinom koristi za amatersku službu. Napomena 2 traži prihvaćanje smetnji od navedene opreme.",
+      "sourceIds": [
+        "table",
+        "table-upper",
+        "notes"
+      ]
+    },
+    {
+      "id": "a-6m-shared-edge",
+      "classes": [
+        "A"
+      ],
+      "kind": "printed-table-boundary",
+      "frequencyHz": 50500000,
+      "allocationIds": [
+        "a-50000000-50500000",
+        "a-50500000-51900000"
+      ],
+      "prompt": "U razredu A potraži 50,500 MHz. Koji retci Tablice 1 imaju tu vrijednost na svojoj granici?",
+      "choices": [
+        {
+          "id": "both",
+          "label": "Oba retka, 50,000–50,500 MHz i 50,500–51,900 MHz."
+        },
+        {
+          "id": "lower",
+          "label": "Samo redak 50,000–50,500 MHz."
+        },
+        {
+          "id": "upper",
+          "label": "Samo redak 50,500–51,900 MHz."
+        }
+      ],
+      "correct": "both",
+      "feedback": "Ta je vrijednost gornja granica prvog i donja granica drugog retka. Prvi redak navodi primarnu službu i 500 W PEP, a drugi sekundarnu službu i 100 W PEP. Za stvarnu emisiju provjeri cijeli raspon koji signal zauzima.",
+      "sourceIds": [
+        "table",
+        "emission"
+      ]
+    },
+    {
+      "id": "a-160m-mean-power",
+      "classes": [
+        "A"
+      ],
+      "kind": "note-power",
+      "frequencyHz": 1900000,
+      "noteId": "6",
+      "allocationIds": [
+        "a-1850000-2000000"
+      ],
+      "prompt": "Na 1,900 MHz u razredu A, što znači 1 000 W iz napomene 6?",
+      "choices": [
+        {
+          "id": "pep",
+          "label": "Vršna snaga ovojnice (PEP)."
+        },
+        {
+          "id": "mean",
+          "label": "Srednja snaga odašiljača."
+        },
+        {
+          "id": "eirp",
+          "label": "Ekvivalentna izotropno izračena snaga (EIRP)."
+        }
+      ],
+      "correct": "mean",
+      "feedback": "Napomena 6 za taj pojas propisuje srednju snagu odašiljača. Odjeljak 2.2.1 zasebno navodi opću granicu od 1 500 W PEP za razred A. To su dvije različite veličine.",
+      "sourceIds": [
+        "table",
+        "notes",
+        "class-pep"
+      ]
+    },
+    {
+      "id": "70cm-7mhz-mode",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "channel-width-note",
+      "bandwidthHz": 7000000,
+      "noteId": "5",
+      "allocationIds": [
+        "a-430000000-440000000",
+        "p-430000000-440000000"
+      ],
+      "prompt": "U retku za 430–440 MHz pronađi širinu od 7 MHz. Na koju se vrstu prijenosa odnosi prema napomeni 5?",
+      "choices": [
+        {
+          "id": "fm",
+          "label": "Frekvencijski ili kvadraturno modulirani prijenos."
+        },
+        {
+          "id": "all",
+          "label": "Svaku vrstu prijenosa."
+        },
+        {
+          "id": "am-or-digital-tv",
+          "label": "Televizijski prijenos s amplitudnom modulacijom ili digitalni televizijski prijenos."
+        }
+      ],
+      "correct": "am-or-digital-tv",
+      "feedback": "Za 430–440 MHz u tablici su navedene širine 2 MHz i 7 MHz. Napomena 5 objašnjava da se 7 MHz odnosi na amplitudno modulirani ili digitalni televizijski prijenos.",
+      "sourceIds": [
+        "table",
+        "table-upper",
+        "notes"
+      ]
+    },
+    {
+      "id": "a-60m-usb-recommendation",
+      "classes": [
+        "A"
+      ],
+      "kind": "plan-interpretation",
+      "frequencyHz": 5360000,
+      "allocationIds": [
+        "a-5351500-5366500"
+      ],
+      "prompt": "Koji bočni pojas IARU Regija 1 preporučuje za govor u segmentu od 5,354 do 5,366 MHz?",
+      "choices": [
+        {
+          "id": "lsb",
+          "label": "Donji bočni pojas (LSB)."
+        },
+        {
+          "id": "usb",
+          "label": "Gornji bočni pojas (USB)."
+        },
+        {
+          "id": "cw",
+          "label": "Samo Morseovu telegrafiju (CW)."
+        }
+      ],
+      "correct": "usb",
+      "feedback": "IARU u tom segmentu preporučuje USB i navodi 5,363 MHz kao najvišu frekvenciju na prikazu za USB govor. Hrvatska Tablica 1 za razred A obuhvaća 5,3515–5,3665 MHz uz 15 W EIRP prema napomeni 7. EIRP je ekvivalentna izotropno izračena snaga.",
+      "sourceIds": [
+        "hf-60m",
+        "hf-notes",
+        "table",
+        "notes"
+      ]
+    },
+    {
+      "id": "10m-band-lookup",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "band-to-frequency",
+      "frequenciesHz": [
+        28000000,
+        29700000
+      ],
+      "allocationIds": [
+        "a-28000000-29700000",
+        "p-28000000-29700000"
+      ],
+      "prompt": "Tražiš pojas 10 m u hrvatskoj Tablici 1. Koji je raspon naveden za razrede A i P?",
+      "choices": [
+        {
+          "id": "15m",
+          "label": "21,000–21,450 MHz."
+        },
+        {
+          "id": "12m",
+          "label": "24,890–24,990 MHz."
+        },
+        {
+          "id": "10m",
+          "label": "28,000–29,700 MHz."
+        }
+      ],
+      "correct": "10m",
+      "feedback": "Za oba razreda tablica navodi raspon od 28,000 do 29,700 MHz i najveću širinu pojasa 6 kHz. Naziv 10 m približno opisuje valnu duljinu.",
+      "sourceIds": [
+        "table",
+        "table-upper"
+      ]
+    },
+    {
+      "id": "2m-fm-calling",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "plan-interpretation",
+      "frequencyHz": 145500000,
+      "allocationIds": [
+        "a-144000000-146000000",
+        "p-144000000-146000000"
+      ],
+      "prompt": "Koju frekvenciju IARU Regija 1 na 2 m označava za opći poziv u analognom FM-u?",
+      "choices": [
+        {
+          "id": "digital",
+          "label": "145,375 MHz."
+        },
+        {
+          "id": "analog",
+          "label": "145,500 MHz."
+        },
+        {
+          "id": "space",
+          "label": "145,200 MHz."
+        }
+      ],
+      "correct": "analog",
+      "feedback": "Plan navodi 145,500 MHz za FM pozive i 145,375 MHz za digitalne govorne pozive. FM je frekvencijska modulacija. Hrvatska Tablica 1 za oba razreda navodi pojas od 144 do 146 MHz.",
+      "sourceIds": [
+        "vhf-2m",
+        "table",
+        "table-upper"
+      ]
+    },
+    {
+      "id": "2m-space-simplex",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "plan-interpretation",
+      "frequencyHz": 145200000,
+      "allocationIds": [
+        "a-144000000-146000000",
+        "p-144000000-146000000"
+      ],
+      "prompt": "Za kakvu simpleksnu vezu u govornom FM-u IARU Regija 1 preporučuje 145,200 MHz u napomeni (p)?",
+      "choices": [
+        {
+          "id": "general",
+          "label": "Opći simpleksni poziv na 2 m."
+        },
+        {
+          "id": "digital",
+          "label": "Poziv za digitalni govor."
+        },
+        {
+          "id": "special",
+          "label": "Preporučena simpleksna veza s posebnim postajama, primjerice letjelicama s posadom."
+        }
+      ],
+      "correct": "special",
+      "feedback": "IARU preporučuje 145,200 MHz za simpleksni govor u FM-u s posebnim postajama, primjerice letjelicama s posadom. Simpleks znači da obje postaje predaju i primaju na istoj frekvenciji. Za vezu na dvjema frekvencijama napomena navodi par 145,200 i 145,800 MHz.",
+      "sourceIds": [
+        "vhf-2m",
+        "vhf-space",
+        "table",
+        "table-upper"
+      ]
+    },
+    {
+      "id": "70cm-fm-calling",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "plan-interpretation",
+      "frequencyHz": 433500000,
+      "allocationIds": [
+        "a-430000000-440000000",
+        "p-430000000-440000000"
+      ],
+      "prompt": "Koju frekvenciju IARU Regija 1 označava za analogni FM poziv na 70 cm?",
+      "choices": [
+        {
+          "id": "analog",
+          "label": "433,500 MHz."
+        },
+        {
+          "id": "digital",
+          "label": "433,450 MHz."
+        },
+        {
+          "id": "image",
+          "label": "433,400 MHz."
+        }
+      ],
+      "correct": "analog",
+      "feedback": "Plan navodi 433,500 MHz za analogni FM poziv, 433,450 MHz za poziv digitalnim govorom i 433,400 MHz za prijenos statičnih slika sporim pretraživanjem (SSTV). FM znači frekvencijska modulacija.",
+      "sourceIds": [
+        "uhf-70cm",
+        "table",
+        "table-upper"
+      ]
+    },
+    {
+      "id": "70cm-repeater-output",
+      "classes": [
+        "A",
+        "P"
+      ],
+      "kind": "plan-interpretation",
+      "frequenciesHz": [
+        431050000,
+        438650000
+      ],
+      "allocationIds": [
+        "a-430000000-440000000",
+        "p-430000000-440000000"
+      ],
+      "prompt": "U primjeru iz plana za 70 cm izlaz repetitora je na 438,650 MHz. Na kojoj frekvenciji tvoja postaja sluša taj repetitor?",
+      "choices": [
+        {
+          "id": "input",
+          "label": "431,050 MHz."
+        },
+        {
+          "id": "output",
+          "label": "438,650 MHz."
+        },
+        {
+          "id": "calling",
+          "label": "433,500 MHz."
+        }
+      ],
+      "correct": "output",
+      "feedback": "Repetitor slušaš na njegovu izlazu, 438,650 MHz. Ulaz je frekvencija na kojoj repetitor prima. U ovom je primjeru ulaz 438,650 MHz − 7,600 MHz = 431,050 MHz. Za stvarni repetitor provjeri njegove podatke.",
+      "sourceIds": [
+        "uhf-70cm-input",
+        "uhf-70cm",
+        "vhf-channel-examples",
+        "table",
+        "table-upper"
+      ]
+    }
+  ]
+}

@@ -20,8 +20,15 @@ test("about page has its own searchable content and keeps the app entry", async 
   assert.doesNotMatch(about, /<h1>Postani radioamater<\/h1>/);
 });
 
-test("the callsign and Q-code pages expose a reference without JavaScript", async () => {
+test("the three topic pages expose a reference without JavaScript", async () => {
   const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const bandsFile = "pojasevi-i-frekvencije.html";
+  const bands = staticPages[bandsFile](home);
+  assert.match(bands, /<h1>Pojasevi i frekvencije<\/h1>/);
+  assert.equal(bands.match(/<th scope="row">/g)?.length, 41);
+  assert.match(bands, /<th scope="row">14,04–14,15 MHz<\/th>\s*<td><a href="#iaru-20-m">20 m<\/a><\/td>\s*<td>Razredi A i P<\/td>/u);
+  assert.match(bands, /href="#napomena-5"/);
+  assert.match(bands, /narodne-novine\.nn\.hr/);
   for (const [file, count, example] of [
     ["pozivne-oznake.html", practiceTopics.callsigns.catalogue.rows.length, /<th scope="row">9A<\/th><td>Hrvatska/],
     ["q-kodovi.html", practiceTopics.qcodes.records.length, /<th scope="row">QRL<\/th>\s*<td>Zauzeto/],

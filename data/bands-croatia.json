@@ -1,0 +1,121 @@
+{
+  "status": "regulatory-review-draft",
+  "source": {
+    "title": "Pravilnik o amaterskim radijskim komunikacijama · NN 150/2022",
+    "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/full/2022_12_150_2313.html",
+    "reference": "Čl. 14. st. 4., čl. 16. st. 2. i Dodatak 1 (Tablica 1 i odjeljci 2.1–2.3)",
+    "publishedOn": "2022-12-21",
+    "checkedOn": "2026-11-27"
+  },
+  "recommendedUsage": {
+    "title": "IARU Region 1 band plans",
+    "url": "https://www.iaru-r1.org/reference/band-plans/"
+  },
+  "serviceStatuses": {
+    "P": "Primarna služba.",
+    "Pex": "Primarna služba u pojasu koji se najvećim dijelom koristi za amatersku službu.",
+    "S": "Sekundarna služba."
+  },
+  "classPepCeilingsWatts": {"A": 1500, "P": 100},
+  "notes": {
+    "1": {"summary": "Uporaba u amaterskoj satelitskoj službi uvjetovana je nacionalnom namjenom spektra."},
+    "1*": {"summary": "Usmjerenje određene satelitske veze ograničeno je po podpojasu.", "satelliteDirections": [
+      {"startHz": 1260000000, "endHz": 1270000000, "direction": "earth-to-space"},
+      {"startHz": 5650000000, "endHz": 5670000000, "direction": "earth-to-space"},
+      {"startHz": 2400000000, "endHz": 2450000000, "direction": "space-to-earth"},
+      {"startHz": 5830000000, "endHz": 5850000000, "direction": "space-to-earth"}
+    ]},
+    "2": {
+      "summary": "Amaterska služba mora prihvatiti smetnje u navedenim podpojasevima. U ISM podpojasevima to uključuje smetnje opreme za visokofrekvencijsku uporabu i daljinsko upravljanje.",
+      "interferenceAcceptance": {
+        "ismAndRemoteControl": [
+          {"startHz": 433050000, "endHz": 434790000},
+          {"startHz": 2400000000, "endHz": 2450000000},
+          {"startHz": 5725000000, "endHz": 5850000000},
+          {"startHz": 24000000000, "endHz": 24250000000}
+        ],
+        "additional": [
+          {"startHz": 430000000, "endHz": 432000000},
+          {"startHz": 438000000, "endHz": 440000000}
+        ]
+      }
+    },
+    "3": {"summary": "Dopuštene su samo dvije vrste emisije. A1A je Morseova telegrafija. F1B je telegrafija s izravnim ispisom uz frekvencijsku modulaciju.", "emissions": ["A1A", "F1B"]},
+    "4": {"summary": "Najviše 1 W EIRP u ovom pojasu.", "powerLimit": {"quantity": "EIRP", "watts": 1}},
+    "4*": {"summary": "Najviše 1 W EIRP u ovom pojasu.", "powerLimit": {"quantity": "EIRP", "watts": 1}},
+    "5": {
+      "summary": "U retku koji navodi napomenu 5 i ove širine primjenjuju se uvjeti za odgovarajuću vrstu prijenosa.",
+      "channelWidthConditions": [
+        {"bandwidthHz": [7000000], "use": "Amplitudno modulirani ili digitalni televizijski prijenos."},
+        {"bandwidthHz": [18000000, 20000000], "use": "Frekvencijski ili kvadraturno modulirani prijenos."}
+      ]
+    },
+    "6": {"summary": "Najviše 1000 W srednje snage odašiljača.", "powerLimit": {"quantity": "mean-transmitter", "watts": 1000}},
+    "7": {"summary": "Najviše 15 W EIRP u ovom pojasu.", "powerLimit": {"quantity": "EIRP", "watts": 15}}
+  },
+  "allocations": [
+    {"id": "a-135700-137800","licenseClass": "A","startHz": 135700,"endHz": 137800,"serviceStatus": "S","tablePowerLimit": {"quantity": "EIRP", "watts": 1},"tableMaxBandwidthHz": [200],"noteIds": ["4"]},
+    {"id": "a-472000-479000","licenseClass": "A","startHz": 472000,"endHz": 479000,"serviceStatus": "S","tablePowerLimit": {"quantity": "EIRP", "watts": 1},"tableMaxBandwidthHz": [200],"noteIds": ["4*"]},
+    {"id": "a-1810000-1850000","licenseClass": "A","startHz": 1810000,"endHz": 1850000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "a-1850000-2000000","licenseClass": "A","startHz": 1850000,"endHz": 2000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "mean-transmitter", "watts": 1000},"tableMaxBandwidthHz": [2700],"noteIds": ["6"]},
+    {"id": "a-3500000-3800000","licenseClass": "A","startHz": 3500000,"endHz": 3800000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "a-5351500-5366500","licenseClass": "A","startHz": 5351500,"endHz": 5366500,"serviceStatus": "S","tablePowerLimit": {"quantity": "EIRP", "watts": 15},"tableMaxBandwidthHz": [2700],"noteIds": ["7"]},
+    {"id": "a-7000000-7100000","licenseClass": "A","startHz": 7000000,"endHz": 7100000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": ["1"]},
+    {"id": "a-7100000-7200000","licenseClass": "A","startHz": 7100000,"endHz": 7200000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": ["1"]},
+    {"id": "a-10100000-10150000","licenseClass": "A","startHz": 10100000,"endHz": 10150000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 250},"tableMaxBandwidthHz": [2700],"noteIds": ["3"]},
+    {"id": "a-14000000-14250000","licenseClass": "A","startHz": 14000000,"endHz": 14250000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": ["1"]},
+    {"id": "a-14250000-14350000","licenseClass": "A","startHz": 14250000,"endHz": 14350000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "a-18068000-18168000","licenseClass": "A","startHz": 18068000,"endHz": 18168000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": ["1"]},
+    {"id": "a-21000000-21450000","licenseClass": "A","startHz": 21000000,"endHz": 21450000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": ["1"]},
+    {"id": "a-24890000-24990000","licenseClass": "A","startHz": 24890000,"endHz": 24990000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2700],"noteIds": ["1"]},
+    {"id": "a-28000000-29700000","licenseClass": "A","startHz": 28000000,"endHz": 29700000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [6000],"noteIds": ["1"]},
+    {"id": "a-50000000-50500000","licenseClass": "A","startHz": 50000000,"endHz": 50500000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 500},"tableMaxBandwidthHz": [12000],"noteIds": []},
+    {"id": "a-50500000-51900000","licenseClass": "A","startHz": 50500000,"endHz": 51900000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [12000],"noteIds": []},
+    {"id": "a-70000000-70450000","licenseClass": "A","startHz": 70000000,"endHz": 70450000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 10},"tableMaxBandwidthHz": [12000],"noteIds": []},
+    {"id": "a-144000000-146000000","licenseClass": "A","startHz": 144000000,"endHz": 146000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [20000],"noteIds": ["1"]},
+    {"id": "a-430000000-440000000","licenseClass": "A","startHz": 430000000,"endHz": 440000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2000000,7000000],"noteIds": ["2","5"]},
+    {"id": "a-1240000000-1300000000","licenseClass": "A","startHz": 1240000000,"endHz": 1300000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 1500},"tableMaxBandwidthHz": [2000000,7000000,18000000],"noteIds": ["1*","5"]},
+    {"id": "a-2300000000-2400000000","licenseClass": "A","startHz": 2300000000,"endHz": 2400000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-2400000000-2450000000","licenseClass": "A","startHz": 2400000000,"endHz": 2450000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","2","5"]},
+    {"id": "a-3400000000-3410000000","licenseClass": "A","startHz": 3400000000,"endHz": 3410000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000],"noteIds": ["5"]},
+    {"id": "a-5650000000-5850000000","licenseClass": "A","startHz": 5650000000,"endHz": 5850000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1*","5"]},
+    {"id": "a-10000000000-10450000000","licenseClass": "A","startHz": 10000000000,"endHz": 10450000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-10450000000-10500000000","licenseClass": "A","startHz": 10450000000,"endHz": 10500000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","5"]},
+    {"id": "a-24000000000-24050000000","licenseClass": "A","startHz": 24000000000,"endHz": 24050000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [],"noteIds": ["1"]},
+    {"id": "a-24050000000-24250000000","licenseClass": "A","startHz": 24050000000,"endHz": 24250000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["2","5"]},
+    {"id": "a-47000000000-47200000000","licenseClass": "A","startHz": 47000000000,"endHz": 47200000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [],"noteIds": ["1"]},
+    {"id": "a-76000000000-77500000000","licenseClass": "A","startHz": 76000000000,"endHz": 77500000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","5"]},
+    {"id": "a-77500000000-78000000000","licenseClass": "A","startHz": 77500000000,"endHz": 78000000000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-78000000000-81000000000","licenseClass": "A","startHz": 78000000000,"endHz": 81000000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-122250000000-123000000000","licenseClass": "A","startHz": 122250000000,"endHz": 123000000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-134000000000-136000000000","licenseClass": "A","startHz": 134000000000,"endHz": 136000000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-136000000000-141000000000","licenseClass": "A","startHz": 136000000000,"endHz": 141000000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "a-241000000000-248000000000","licenseClass": "A","startHz": 241000000000,"endHz": 248000000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [],"noteIds": ["1"]},
+    {"id": "a-248000000000-250000000000","licenseClass": "A","startHz": 248000000000,"endHz": 250000000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 150},"tableMaxBandwidthHz": [],"noteIds": ["1"]},
+    {"id": "p-3500000-3800000","licenseClass": "P","startHz": 3500000,"endHz": 3800000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "p-7000000-7200000","licenseClass": "P","startHz": 7000000,"endHz": 7200000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "p-14040000-14150000","licenseClass": "P","startHz": 14040000,"endHz": 14150000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "p-14280000-14350000","licenseClass": "P","startHz": 14280000,"endHz": 14350000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "p-21000000-21450000","licenseClass": "P","startHz": 21000000,"endHz": 21450000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2700],"noteIds": []},
+    {"id": "p-28000000-29700000","licenseClass": "P","startHz": 28000000,"endHz": 29700000,"serviceStatus": "P","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [6000],"noteIds": []},
+    {"id": "p-144000000-146000000","licenseClass": "P","startHz": 144000000,"endHz": 146000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [20000],"noteIds": ["1"]},
+    {"id": "p-430000000-440000000","licenseClass": "P","startHz": 430000000,"endHz": 440000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2000000,7000000],"noteIds": ["2","5"]},
+    {"id": "p-1240000000-1300000000","licenseClass": "P","startHz": 1240000000,"endHz": 1300000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [2000000,7000000,18000000],"noteIds": ["1*","5"]},
+    {"id": "p-2300000000-2400000000","licenseClass": "P","startHz": 2300000000,"endHz": 2400000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-2400000000-2450000000","licenseClass": "P","startHz": 2400000000,"endHz": 2450000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","2","5"]},
+    {"id": "p-5650000000-5850000000","licenseClass": "P","startHz": 5650000000,"endHz": 5850000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1*","5"]},
+    {"id": "p-10000000000-10450000000","licenseClass": "P","startHz": 10000000000,"endHz": 10450000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-10450000000-10500000000","licenseClass": "P","startHz": 10450000000,"endHz": 10500000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","5"]},
+    {"id": "p-24000000000-24050000000","licenseClass": "P","startHz": 24000000000,"endHz": 24050000000,"serviceStatus": "Pex","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","5"]},
+    {"id": "p-24050000000-24250000000","licenseClass": "P","startHz": 24050000000,"endHz": 24250000000,"serviceStatus": "S","tablePowerLimit": {"quantity": "PEP", "watts": 100},"tableMaxBandwidthHz": [],"noteIds": ["2"]},
+    {"id": "p-47000000000-47200000000","licenseClass": "P","startHz": 47000000000,"endHz": 47200000000,"serviceStatus": "Pex","tablePowerLimit": null,"tableMaxBandwidthHz": [],"noteIds": ["1"]},
+    {"id": "p-76000000000-77500000000","licenseClass": "P","startHz": 76000000000,"endHz": 77500000000,"serviceStatus": "S","tablePowerLimit": null,"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["1","5"]},
+    {"id": "p-77500000000-78000000000","licenseClass": "P","startHz": 77500000000,"endHz": 78000000000,"serviceStatus": "P","tablePowerLimit": null,"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-78000000000-81000000000","licenseClass": "P","startHz": 78000000000,"endHz": 81000000000,"serviceStatus": "S","tablePowerLimit": null,"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-122250000000-123000000000","licenseClass": "P","startHz": 122250000000,"endHz": 123000000000,"serviceStatus": "S","tablePowerLimit": null,"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-134000000000-136000000000","licenseClass": "P","startHz": 134000000000,"endHz": 136000000000,"serviceStatus": "Pex","tablePowerLimit": null,"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-136000000000-141000000000","licenseClass": "P","startHz": 136000000000,"endHz": 141000000000,"serviceStatus": "S","tablePowerLimit": null,"tableMaxBandwidthHz": [10000000,20000000],"noteIds": ["5"]},
+    {"id": "p-241000000000-248000000000","licenseClass": "P","startHz": 241000000000,"endHz": 248000000000,"serviceStatus": "S","tablePowerLimit": null,"tableMaxBandwidthHz": [],"noteIds": ["1"]},
+    {"id": "p-248000000000-250000000000","licenseClass": "P","startHz": 248000000000,"endHz": 250000000000,"serviceStatus": "Pex","tablePowerLimit": null,"tableMaxBandwidthHz": [],"noteIds": ["1"]}
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "sources": {
+    "hf": "https://www.iaru-r1.org/wp-content/uploads/2021/06/hf_r1_bandplan.pdf",
+    "vhf": "https://www.iaru-r1.org/wp-content/uploads/2026/02/VHF_Handbook_V10_03_final.pdf"
+  },
+  "examples": [
+    {
+      "band": "2200 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 135700,
+      "endHz": 137800,
+      "description": "Morseova telegrafija (CW) i uskopojasni digitalni načini rada."
+    },
+    {
+      "band": "630 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 472000,
+      "endHz": 475000,
+      "description": "Morseova telegrafija (CW)."
+    },
+    {
+      "band": "160 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 1836000,
+      "description": "Središte aktivnosti za Morseovu telegrafiju (CW) malom snagom (QRP)."
+    },
+    {
+      "band": "80 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 3690000,
+      "description": "Središte aktivnosti za govor s jednim bočnim pojasom (SSB) malom snagom (QRP)."
+    },
+    {
+      "band": "60 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 5354000,
+      "endHz": 5366000,
+      "description": "Za govor se preporučuje gornji bočni pojas (USB)."
+    },
+    {
+      "band": "40 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 7070000,
+      "description": "Središte aktivnosti za digitalni govor."
+    },
+    {
+      "band": "30 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 10116000,
+      "description": "Središte aktivnosti za Morseovu telegrafiju (CW) malom snagom (QRP)."
+    },
+    {
+      "band": "20 m",
+      "sourceId": "hf",
+      "page": 1,
+      "startHz": 14285000,
+      "description": "Središte aktivnosti za govor s jednim bočnim pojasom (SSB) malom snagom (QRP)."
+    },
+    {
+      "band": "17 m",
+      "sourceId": "hf",
+      "page": 2,
+      "startHz": 18086000,
+      "description": "Središte aktivnosti za Morseovu telegrafiju (CW) malom snagom (QRP)."
+    },
+    {
+      "band": "15 m",
+      "sourceId": "hf",
+      "page": 2,
+      "startHz": 21055000,
+      "description": "Središte aktivnosti za sporije slanje Morseovih znakova (QRS)."
+    },
+    {
+      "band": "12 m",
+      "sourceId": "hf",
+      "page": 2,
+      "startHz": 24929000,
+      "endHz": 24931000,
+      "description": "Dio pojasa za međunarodni projekt radiofarova (IBP)."
+    },
+    {
+      "band": "10 m",
+      "sourceId": "hf",
+      "page": 2,
+      "startHz": 29600000,
+      "description": "Pozivna frekvencija za govor frekvencijskom modulacijom (FM)."
+    },
+    {
+      "band": "6 m",
+      "sourceId": "vhf",
+      "page": 36,
+      "startHz": 50090000,
+      "description": "Središte aktivnosti za međukontinentalne veze Morseovom telegrafijom (CW)."
+    },
+    {
+      "band": "4 m",
+      "sourceId": "vhf",
+      "page": 38,
+      "startHz": 70200000,
+      "description": "Središte aktivnosti za Morseovu telegrafiju (CW) i govor s jednim bočnim pojasom (SSB)."
+    },
+    {
+      "band": "2 m",
+      "sourceId": "vhf",
+      "page": 40,
+      "startHz": 145500000,
+      "description": "Pozivna frekvencija za analogni govor frekvencijskom modulacijom (FM)."
+    },
+    {
+      "band": "70 cm",
+      "sourceId": "vhf",
+      "page": 43,
+      "startHz": 433500000,
+      "description": "Pozivna frekvencija za analogni govor frekvencijskom modulacijom (FM)."
+    },
+    {
+      "band": "23 cm",
+      "sourceId": "vhf",
+      "page": 47,
+      "startHz": 1296200000,
+      "description": "Središte aktivnosti za uskopojasne veze."
+    },
+    {
+      "band": "13 cm",
+      "sourceId": "vhf",
+      "page": 49,
+      "startHz": 2320200000,
+      "description": "Središte aktivnosti za govor s jednim bočnim pojasom (SSB)."
+    },
+    {
+      "band": "9 cm",
+      "sourceId": "vhf",
+      "page": 50,
+      "startHz": 3400100000,
+      "description": "Središte aktivnosti za veze odbijanjem signala od Mjeseca (EME)."
+    },
+    {
+      "band": "6 cm",
+      "sourceId": "vhf",
+      "page": 51,
+      "startHz": 5760200000,
+      "description": "Središte aktivnosti za uskopojasne veze."
+    },
+    {
+      "band": "3 cm",
+      "sourceId": "vhf",
+      "page": 52,
+      "startHz": 10368200000,
+      "description": "Središte aktivnosti za uskopojasne veze."
+    },
+    {
+      "band": "1,2 cm",
+      "sourceId": "vhf",
+      "page": 53,
+      "startHz": 24048200000,
+      "description": "Središte aktivnosti za uskopojasne veze."
+    },
+    {
+      "band": "6 mm",
+      "sourceId": "vhf",
+      "page": 54,
+      "startHz": 47088200000,
+      "description": "Središte aktivnosti za uskopojasne veze."
+    },
+    {
+      "band": "4 mm",
+      "sourceId": "vhf",
+      "page": 55,
+      "startHz": 77501000000,
+      "endHz": 78000000000,
+      "description": "Plan ovaj dio označava kao preporučeni segment za različite vrste rada."
+    },
+    {
+      "band": "2,5 mm",
+      "sourceId": "vhf",
+      "page": 56,
+      "startHz": 122250000000,
+      "endHz": 122251000000,
+      "description": "Uskopojasne veze u donjem dijelu pojasa."
+    },
+    {
+      "band": "2 mm",
+      "sourceId": "vhf",
+      "page": 57,
+      "startHz": 134928000000,
+      "endHz": 134930000000,
+      "description": "Uskopojasne veze u uskom dijelu oko središta aktivnosti na 134,930 GHz."
+    },
+    {
+      "band": "1 mm",
+      "sourceId": "vhf",
+      "page": 58,
+      "startHz": 248000000000,
+      "endHz": 248001000000,
+      "description": "Uskopojasne veze i amaterska satelitska služba."
+    }
+  ]
+}

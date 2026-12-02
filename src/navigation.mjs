@@ -2,6 +2,7 @@ export const HOME_HREF = "./";
 export const PRACTICE_PAGE_FILES = {
   callsigns: "pozivne-oznake.html",
   qcodes: "q-kodovi.html",
+  bands: "pojasevi-i-frekvencije.html",
 };
 export const PRACTICE_PAGE_METADATA = {
   callsigns: {
@@ -11,6 +12,10 @@ export const PRACTICE_PAGE_METADATA = {
   qcodes: {
     title: "Q-kodovi",
     description: "Značenja Q-kodova i primjeri kada ih čuješ ili koristiš u radiovezi.",
+  },
+  bands: {
+    title: "Pojasevi i frekvencije",
+    description: "Hrvatski amaterski pojasevi i uvjeti uporabe za razrede A i P.",
   },
 };
 const sessionHref = "./?prikaz=sesija";
