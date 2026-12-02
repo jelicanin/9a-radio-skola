@@ -6,7 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { MoreDetailsIcon } from "./MoreDetailsIcon.jsx";
 
-export function DetailsDisclosure({ label, isOpen, onOpenChange, showEndDivider = true, children }) {
+export function DetailsDisclosure({ label, isOpen, onOpenChange, showEndDivider = true, contentMaxWidth, children }) {
   return (
     <VStack gap={2}>
       <Divider />
@@ -20,7 +20,7 @@ export function DetailsDisclosure({ label, isOpen, onOpenChange, showEndDivider 
           </HStack>
         }
       >
-        <VStack gap={4} paddingBlockEnd={3} paddingInlineStart={3}>
+        <VStack gap={4} maxWidth={contentMaxWidth} paddingBlockEnd={3} paddingInlineStart={3}>
           {children}
         </VStack>
       </Collapsible>

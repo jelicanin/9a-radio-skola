@@ -254,23 +254,42 @@ const conditionsId = (hash) => {
 
 function Conditions({ section, onChange }) {
   const open = (id) => (value) => onChange(value ? id : null);
+  const contentMaxWidth = "44rem";
   return (
     <VStack gap={3}>
       <VStack id="propisi-pojma">
-        <DetailsDisclosure showEndDivider={false} label="Status službe i zaštita od smetnji" isOpen={section === "propisi-pojma"} onOpenChange={open("propisi-pojma")}>
+        <DetailsDisclosure
+          contentMaxWidth={contentMaxWidth}
+          showEndDivider={false}
+          label="Status službe i zaštita od smetnji"
+          isOpen={section === "propisi-pojma"}
+          onOpenChange={open("propisi-pojma")}
+        >
           <Text as="p">Radijska služba je vrsta uporabe frekvencija, primjerice amaterska služba. Status određuje tko ima prednost kad više službi dijeli pojas.</Text>
           {Object.entries(bandServiceGuide).map(([code, { label, explanation }]) => (
             <Text key={code} as="p"><strong>{label}</strong> · {explanation}</Text>
           ))}
         </DetailsDisclosure>
       </VStack>
-      <DetailsDisclosure showEndDivider={false} label="Dozvola, snaga i širina pojasa" isOpen={section === "dozvola"} onOpenChange={open("dozvola")}>
+      <DetailsDisclosure
+        contentMaxWidth={contentMaxWidth}
+        showEndDivider={false}
+        label="Dozvola, snaga i širina pojasa"
+        isOpen={section === "dozvola"}
+        onOpenChange={open("dozvola")}
+      >
         <Text as="p"><strong>PEP</strong> je vršna snaga ovojnice. Opće granice su 1 500 W za razred A i 100 W za razred P. U retku pojedinog raspona provjeri njegovu granicu i vrstu snage.</Text>
         <Text as="p"><strong>EIRP</strong> je ekvivalentna izotropno izračena snaga. Uključuje učinak odašiljačke antene.</Text>
         {bandOperatingConditions.slice(1).map((condition) => <Text key={condition} as="p">{condition}</Text>)}
       </DetailsDisclosure>
       <VStack id="napomene">
-        <DetailsDisclosure showEndDivider={false} label="Napomene iz pravilnika" isOpen={section === "napomene"} onOpenChange={open("napomene")}>
+        <DetailsDisclosure
+          contentMaxWidth={contentMaxWidth}
+          showEndDivider={false}
+          label="Napomene iz pravilnika"
+          isOpen={section === "napomene"}
+          onOpenChange={open("napomene")}
+        >
           {Object.entries(notes).map(([id, note]) => (
             <VStack id={noteAnchor(id)} key={id} gap={1}>
               <Text weight="semibold">Napomena {id}</Text>
@@ -280,7 +299,12 @@ function Conditions({ section, onChange }) {
         </DetailsDisclosure>
       </VStack>
       <VStack id="iaru-preporuke">
-        <DetailsDisclosure label="Preporuke IARU-a" isOpen={section === "iaru-preporuke"} onOpenChange={open("iaru-preporuke")}>
+        <DetailsDisclosure
+          contentMaxWidth={contentMaxWidth}
+          label="Preporuke IARU-a"
+          isOpen={section === "iaru-preporuke"}
+          onOpenChange={open("iaru-preporuke")}
+        >
           <Text as="p">IARU preporučuje gdje se u pojasu okupljaju pojedine vrste rada. Uvjete odašiljanja u Hrvatskoj određuju pravilnik i dozvola postaje.</Text>
           {bandUsageExamples.map(({ anchor, band, frequency, description, url }) => (
             <VStack key={anchor} id={anchor} gap={1}>
