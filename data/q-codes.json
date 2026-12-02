@@ -1,0 +1,483 @@
+{
+  "status": "editorial-draft",
+  "checkedOn": "2026-11-27",
+  "scope": "The 14 Q-codes in the CEPT HAREC syllabus, the complete IARU Region 1 Table 10-A and ARRL international Q-signal training table, and selected codes used in amateur CW, technical checks, and message handling. Croatian examples are original.",
+  "sources": {
+    "cept": {
+      "title": "Ispitni program · CEPT T/R 61-02",
+      "url": "https://docdb.cept.org/download/4424#page=23",
+      "reference": "CEPT T/R 61-02, Annex 6, Part B, chapter 2, p. 23"
+    },
+    "itu": {
+      "title": "Tablica Q-kodova za pomorsku službu · ITU-R M.1172",
+      "url": "https://www.itu.int/rec/R-REC-M.1172-0-199510-I/en",
+      "reference": "ITU-R M.1172-0, Annex 1, Section I"
+    },
+    "iaru": {
+      "title": "Q-kodovi u praksi · IARU Region 1",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/07/IARU-Ethics-and-Operating-Procedures-for-the-Radio-Amateur-4th-Ed-v4.2.0_F.pdf#page=36",
+      "reference": "Ethics and Operating Procedures, 4th ed. v4.2.0, table 10-A and §6.4.1"
+    },
+    "hrs-a": {
+      "title": "Q-kodovi u ispitu za A razred · HRS",
+      "url": "https://www.hamradio.hr/download/RA_ispiti_7_A_razred_Pravila_i_postupci.pdf#page=6",
+      "reference": "HRS A, Pravila i postupci, pitanja 45–50"
+    },
+    "hrs-p": {
+      "title": "Q-kodovi u ispitu za P razred · HRS",
+      "url": "https://www.hamradio.hr/download/RA_ispiti_10_P_razred_Pravila_i_postupci.pdf#page=5",
+      "reference": "HRS P, Pravila i postupci, pitanja 37–42"
+    },
+    "iaru-checking": {
+      "title": "Provjera frekvencije · IARU Regija 1",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/07/IARU-Ethics-and-Operating-Procedures-for-the-Radio-Amateur-4th-Ed-v4.2.0_F.pdf#page=46",
+      "reference": "Ethics and Operating Procedures, 4th ed. v4.2.0, §12.5.2"
+    },
+    "iaru-shorthand": {
+      "title": "Kratice u radiovezi · IARU Regija 1",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/07/IARU-Ethics-and-Operating-Procedures-for-the-Radio-Amateur-4th-Ed-v4.2.0_F.pdf#page=37",
+      "reference": "Ethics and Operating Procedures, 4th ed. v4.2.0, table 10-A and §§10.2–10.3"
+    },
+    "iaru-qsl-cards": {
+      "title": "QSL kartice i razmjena preko biroa · IARU",
+      "url": "https://www.iaru.org/on-the-air/qsl-bureau/",
+      "reference": "IARU QSL Bureau System, QSL card exchange"
+    },
+    "ref-q-codes": {
+      "title": "Q-kodovi u radioamaterskoj uporabi · REF",
+      "url": "https://promocom.r-e-f.org/radioamateur/le-code-q/",
+      "reference": "Réseau des Émetteurs Français, Le code Q, tablica pitanja i odgovora"
+    },
+    "arrl-q-signals": {
+      "title": "Q-kodovi u radioamaterskoj uporabi · ARRL",
+      "url": "https://www.arrl.org/operating-aids",
+      "reference": "ARRL Operating Aids, Q Signals"
+    },
+    "arrl-international-q-signals": {
+      "title": "Međunarodni Q-kodovi · ARRL",
+      "url": "https://www.arrl.org/files/media/Group/WNAManual12.pdf#page=8",
+      "reference": "ARRL WNA Manual, International Q Signals, p. 8"
+    },
+    "arrl-cw-messages": {
+      "title": "Prijenos poruka telegrafijom · ARRL",
+      "url": "https://www.arrl.org/files/file/Public%20Service/MPG304A.pdf",
+      "reference": "ARRL NTS Methods and Practices Guidelines, §§3.3.1.3–3.3.1.4"
+    },
+    "iaru-distress": {
+      "title": "Posebne oznake za pogibelj · IARU Regija 1",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/07/IARU-Ethics-and-Operating-Procedures-for-the-Radio-Amateur-4th-Ed-v4.2.0_F.pdf#page=37",
+      "reference": "Ethics and Operating Procedures, 4th ed. v4.2.0, table 10-A, QUF and §3.1.1"
+    },
+    "itu-traffic-codes": {
+      "title": "Ponavljanje i poništavanje poruke · ITU-R M.1172",
+      "url": "https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1172-0-199510-I!!PDF-E.pdf#page=8",
+      "reference": "ITU-R M.1172-0, Annex 1, Section I, QSZ and QTA"
+    },
+    "iaru-emergency-listening": {
+      "title": "Postupak pri prometu u pogibelji · IARU Regija 1",
+      "url": "https://www.iaru-r1.org/wp-content/uploads/2026/07/IARU-Ethics-and-Operating-Procedures-for-the-Radio-Amateur-4th-Ed-v4.2.0_F.pdf#page=13",
+      "reference": "Ethics and Operating Procedures, 4th ed. v4.2.0, §3.1.1"
+    }
+  },
+  "codes": [
+    {
+      "id": "QRK",
+      "label": "Čitljivost signala",
+      "sourceId": "iaru",
+      "question": "Koliko su čitljivi moji znakovi?",
+      "statement": "Čitljivost tvojih znakova je 4 od 5.",
+      "scenario": "Sugovornik te moli za ocjenu koliko jasno razaznaješ njegove znakove.",
+      "statementExample": "QRK 4",
+      "usage": "QRK ocjenjuje čitljivost od 1 (loša) do 5 (izvrsna). U izvještaju RST (čitljivost, jakost, ton) oznaka R ima vlastite opise ocjena."
+    },
+    {
+      "id": "QRL",
+      "label": "Zauzeto",
+      "sourceId": "iaru-checking",
+      "question": "Je li frekvencija zauzeta?",
+      "statement": "Frekvencija je u uporabi.",
+      "scenario": "U telegrafiji (CW) najprije poslušaš frekvenciju. Prije općeg poziva želiš provjeriti koristi li je već druga postaja.",
+      "interpretationContext": "U telegrafiji, neposredno prije općeg poziva, čuješ kratku provjeru.",
+      "usage": "U ispitnim pitanjima HRS-a QRL? znači „Jesi li zauzet?”, a odgovor QRL znači „Zauzet sam.” Prije poziva isti kod služi za provjeru je li frekvencija u uporabi."
+    },
+    {
+      "id": "QRM",
+      "label": "Smetnje od drugih signala",
+      "sourceId": "cept",
+      "question": "Primaš li smetnje od drugih signala?",
+      "statement": "Drugi signal mi ometa prijam.",
+      "scenario": "U prijamniku čuješ drugu postaju kako prekriva signal sugovornika."
+    },
+    {
+      "id": "QRN",
+      "label": "Prirodne smetnje",
+      "sourceId": "cept",
+      "question": "Ometa li te atmosferski šum?",
+      "statement": "Atmosferski šum mi ometa prijam.",
+      "scenario": "Pucketanje od nevremena otežava ti da pročitaš znakove."
+    },
+    {
+      "id": "QRO",
+      "label": "Povećanje snage",
+      "sourceId": "cept",
+      "question": "Trebam li povećati snagu odašiljača?",
+      "statement": "Povećaj snagu odašiljača.",
+      "scenario": "U simulaciji operator pita treba li prijeći na veću snagu unutar dopuštenih postavki."
+    },
+    {
+      "id": "QRP",
+      "label": "Smanjenje snage",
+      "sourceId": "iaru",
+      "question": "Trebam li smanjiti snagu odašiljača?",
+      "statement": "Smanji snagu odašiljača.",
+      "scenario": "Signal je u vježbi dovoljno jak, pa sugovornik traži manju snagu.",
+      "usage": "U radioamaterskom razgovoru QRP može označavati rad malom snagom."
+    },
+    {
+      "id": "QRT",
+      "label": "Prekid odašiljanja",
+      "sourceId": "cept",
+      "question": "Trebam li prestati odašiljati?",
+      "statement": "Prestani odašiljati.",
+      "scenario": "Operator u vježbi traži da druga postaja prekine predaju."
+    },
+    {
+      "id": "QRV",
+      "label": "Spremnost",
+      "sourceId": "cept",
+      "question": "Jesi li spreman?",
+      "statement": "Spreman sam.",
+      "scenario": "U vježbi je prethodna razmjena završila. Prije nove poruke provjeriš je li sugovornik spreman."
+    },
+    {
+      "id": "QRW",
+      "label": "Obavijest o pozivu",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Da javim navedenoj postaji da je zoveš na 7 036 kHz?",
+      "statement": "Javi navedenoj postaji da je zovem na 7 036 kHz.",
+      "scenario": "Čuješ da operator pokušava uspostaviti vezu s postajom koja te dobro prima. Ponudiš da joj javiš tko je zove i na kojoj frekvenciji.",
+      "usage": "Navedi pozivnu oznaku postaje koju treba obavijestiti i frekvenciju poziva. Kod QSP odnosi se na prosljeđivanje poruke."
+    },
+    {
+      "id": "QRX",
+      "label": "Vrijeme sljedećeg poziva",
+      "sourceId": "iaru-shorthand",
+      "question": "Kada ćeš me ponovno pozvati?",
+      "statement": "Ponovno ću te pozvati u 18:30 po UTC-u.",
+      "scenario": "Pred kraj razgovora dogovarate stanku. Pitaš sugovornika kada će te ponovno pozvati.",
+      "statementExample": "QRX 1830 UTC",
+      "usage": "UTC je usklađeno svjetsko vrijeme. Uz vrijeme se može navesti i frekvencija. U praksi sam QRX znači „pričekaj”, a QRX 3 obično „pričekaj tri minute”."
+    },
+    {
+      "id": "QRZ",
+      "label": "Tko me zove",
+      "sourceId": "cept",
+      "question": "Koja me postaja zove?",
+      "statement": "Zove te postaja s navedenom pozivnom oznakom.",
+      "scenario": "Primio si poziv, ali nisi razabrao oznaku postaje koja ti se javila.",
+      "statementExample": "QRZ [pozivna oznaka]"
+    },
+    {
+      "id": "QSB",
+      "label": "Promjenjiva jakost signala",
+      "sourceId": "cept",
+      "question": "Slabi li povremeno moj signal pri prijmu?",
+      "statement": "Tvoj signal povremeno slabi.",
+      "scenario": "Jedan signal naizmjence je snažan i slab iako nema drugog preklopljenog signala."
+    },
+    {
+      "id": "QSL",
+      "label": "Potvrda prijma",
+      "sourceId": "iaru-shorthand",
+      "question": "Možeš li potvrditi prijam?",
+      "statement": "Potvrđujem da sam primio poruku.",
+      "scenario": "Nakon razmjene podatka potvrdiš da si ga primio.",
+      "usage": "QSL kartica potvrđuje održanu radiovezu. Izraz „QSL via BURO” najavljuje slanje kartice preko QSL biroa."
+    },
+    {
+      "id": "QSO",
+      "label": "Izravna veza",
+      "sourceId": "iaru-shorthand",
+      "question": "Možeš li izravno komunicirati s navedenom postajom?",
+      "statement": "Mogu izravno komunicirati s navedenom postajom.",
+      "scenario": "Sugovornik provjerava možeš li izravno razgovarati s trećom postajom.",
+      "statementExample": "QSO [pozivna oznaka]",
+      "usage": "U ispitnom primjeru CEPT-a QSO označava izravnu vezu. U radioamaterskom razgovoru QSO je i kratica za radiovezu."
+    },
+    {
+      "id": "QSY",
+      "label": "Promjena frekvencije",
+      "sourceId": "cept",
+      "question": "Trebam li prijeći na drugu frekvenciju?",
+      "statement": "Prijeđi na dogovorenu drugu frekvenciju.",
+      "scenario": "Dogovorili ste drugi slobodan kanal. Pitaš trebaš li započeti predaju na toj frekvenciji."
+    },
+    {
+      "id": "QTH",
+      "label": "Lokacija postaje",
+      "sourceId": "iaru-shorthand",
+      "question": "Gdje se nalazi tvoja postaja?",
+      "statement": "Moja je postaja u Osijeku.",
+      "scenario": "Prije upisa veze u dnevnik pitaš sugovornika gdje se nalazi njegova postaja.",
+      "statementExample": "QTH Osijek",
+      "usage": "Položaj možeš navesti mjestom ili koordinatama. U razgovoru se QTH koristi i kao kratica za lokaciju."
+    },
+    {
+      "id": "QRA",
+      "label": "Naziv postaje",
+      "sourceId": "ref-q-codes",
+      "question": "Kako se zove tvoja postaja?",
+      "statement": "Moja se postaja zove Radio klub Jadran.",
+      "scenario": "U vezi si zapisao lokaciju i pozivnu oznaku klupske postaje. Sada te zanima naziv te postaje.",
+      "usage": "Naziv postaje može biti naziv kluba, kao u ovom primjeru.",
+      "statementExample": "QRA Radio klub Jadran"
+    },
+    {
+      "id": "QRB",
+      "label": "Udaljenost između postaja",
+      "sourceId": "ref-q-codes",
+      "question": "Koliko su otprilike udaljene naše postaje?",
+      "statement": "Naše su postaje udaljene oko 45 kilometara.",
+      "scenario": "Nakon veze s postajom na drugom brdu želiš saznati koliko ste kilometara udaljeni.",
+      "usage": "Uz broj navedi mjernu jedinicu, primjerice kilometre.",
+      "statementExample": "QRB 45 km"
+    },
+    {
+      "id": "QRG",
+      "label": "Točna frekvencija",
+      "sourceId": "iaru",
+      "question": "Koja je točna frekvencija mojeg signala?",
+      "statement": "Tvoj je signal na 7 032 kHz.",
+      "scenario": "Za tehničku provjeru pitaš sugovornika na kojoj točno frekvenciji prima tvoj signal.",
+      "usage": "Uz broj navedi kHz ili MHz. U razgovoru se QRG čuje i kao kratica za frekvenciju.",
+      "statementExample": "QRG 7032 kHz"
+    },
+    {
+      "id": "QRH",
+      "label": "Pomicanje frekvencije tijekom predaje",
+      "sourceId": "arrl-q-signals",
+      "question": "Mijenja li se frekvencija mojeg signala?",
+      "statement": "Frekvencija tvojeg signala mijenja se.",
+      "scenario": "Signal se tijekom predaje stalno pomiče prema višoj frekvenciji pa moraš korigirati ugađanje prijamnika.",
+      "usage": "Koristi ga kad se frekvencija odašiljanja sama pomiče tijekom veze. Dogovoreni prijelaz na drugu frekvenciju označava QSY."
+    },
+    {
+      "id": "QRI",
+      "label": "Ton telegrafskog signala",
+      "sourceId": "ref-q-codes",
+      "question": "Kakav je ton mojeg signala?",
+      "statement": "Ton tvojeg signala je dobar.",
+      "scenario": "Pratiš telegrafski signal. Operator želi posebnu ocjenu kakvoće tona koji čuješ.",
+      "usage": "QRI ima tri ocjene: 1 za dobar ton, 2 za promjenjiv i 3 za loš. Ton u izvještaju RST ima zasebnu ljestvicu.",
+      "statementExample": "QRI 1"
+    },
+    {
+      "id": "QRQ",
+      "label": "Brže slanje Morseovih znakova",
+      "sourceId": "arrl-q-signals",
+      "question": "Trebam li brže slati znakove?",
+      "statement": "Šalji znakove brže, brzinom od 20 riječi u minuti.",
+      "scenario": "Sugovornik uspijeva pratiti telegrafske znakove bez napora i traži brži ritam.",
+      "usage": "Uz zahtjev možeš navesti željenu brzinu u riječima u minuti, odnosno WPM.",
+      "statementExample": "QRQ 20"
+    },
+    {
+      "id": "QRS",
+      "label": "Sporije slanje Morseovih znakova",
+      "sourceId": "iaru",
+      "question": "Trebam li sporije slati znakove?",
+      "statement": "Šalji znakove sporije, brzinom od 10 riječi u minuti.",
+      "scenario": "Razabireš Morseove znakove kad dolaze polako. Zamoliš sugovornika da uspori kako bi ga mogao pratiti.",
+      "usage": "Broj iza koda može navesti željenu brzinu. QRS 10 znači deset riječi u minuti.",
+      "statementExample": "QRS 10"
+    },
+    {
+      "id": "QRU",
+      "label": "Imaš li još nešto za mene",
+      "sourceId": "iaru-shorthand",
+      "question": "Imaš li još nešto za mene?",
+      "statement": "Nemam više ništa za tebe.",
+      "scenario": "Završili ste redovitu razmjenu. Prije nego što završite vezu, želiš provjeriti ima li sugovornik još nešto dodati.",
+      "usage": "U telegrafiji je to i pristojan način da provjeriš možete li privesti vezu kraju."
+    },
+    {
+      "id": "QSA",
+      "label": "Jakost primljenog signala",
+      "sourceId": "ref-q-codes",
+      "question": "Koliko je jak moj signal kod tebe?",
+      "statement": "Tvoj signal primam jakosti 4 od 5.",
+      "scenario": "Signal je ujednačen, a sugovornik traži ocjenu njegove jakosti pri prijmu na ljestvici od 1 do 5.",
+      "usage": "QSA ide od 1, jedva primjetnog signala, do 5, vrlo jakog signala. Za čitljivost znakova koristi se QRK.",
+      "statementExample": "QSA 4"
+    },
+    {
+      "id": "QSD",
+      "label": "Nepravilno oblikovani Morseovi znakovi",
+      "sourceId": "ref-q-codes",
+      "question": "Jesu li moji Morseovi znakovi nepravilno oblikovani?",
+      "statement": "Tvoji su Morseovi znakovi nepravilno oblikovani.",
+      "scenario": "Signal je stabilan, ali neke su crtice prekratke, a razmaci između znakova neujednačeni. Operator želi provjeriti kvalitetu tipkanja.",
+      "usage": "Koristi ga u telegrafiji kad su znakovi izobličeni zbog načina tipkanja ili rada tipkala."
+    },
+    {
+      "id": "QSG",
+      "label": "Broj poruka u jednoj skupini",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Trebam li slati po dvije poruke odjednom?",
+      "statement": "Šalji po dvije poruke odjednom.",
+      "scenario": "Preuzimaš više pisanih poruka. Dogovaraš koliko ih druga postaja treba predati prije nego što zastane.",
+      "usage": "Broj iza QSG govori koliko poruka ide u jednoj skupini. QTC govori koliko ih čeka na slanje."
+    },
+    {
+      "id": "QSK",
+      "label": "Prijam između vlastitih znakova",
+      "sourceId": "ref-q-codes",
+      "question": "Čuješ li me između svojih znakova da ti se mogu javiti dok šalješ?",
+      "statement": "Čujem te između svojih znakova. Možeš mi se javiti dok šaljem.",
+      "scenario": "U telegrafskoj vezi želiš moći nakratko prekinuti sugovornika čim primijetiš pogrešku.",
+      "usage": "U CW radu QSK se koristi za brzi prijelaz na prijam između vlastitih znakova. Taj se način rada naziva full break-in."
+    },
+    {
+      "id": "QSM",
+      "label": "Ponavljanje cijele poruke",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Trebam li ponoviti posljednju poruku koju sam ti poslao?",
+      "statement": "Ponovi posljednju poruku koju si mi poslao.",
+      "scenario": "Šum je prekrio dio posljednje poruke pa od pošiljatelja tražiš da je pošalje još jednom, od početka do kraja.",
+      "usage": "Ako treba ponoviti stariju poruku, navedi njezin broj. QSZ se odnosi na ponavljanje pojedinačnih riječi ili skupina znakova pri slanju."
+    },
+    {
+      "id": "QSP",
+      "label": "Prosljeđivanje poruke drugoj postaji",
+      "sourceId": "arrl-q-signals",
+      "question": "Možeš li proslijediti poruku navedenoj postaji?",
+      "statement": "Mogu proslijediti poruku navedenoj postaji.",
+      "scenario": "Odredišna postaja te ne čuje. Zatražiš od operatora koji čuje obje strane da prenese tvoju poruku.",
+      "usage": "Navedi pozivnu oznaku postaje kojoj treba proslijediti poruku. Puni oblik u tablici REF-a označava prosljeđivanje bez naknade.",
+      "statementExample": "QSP [pozivna oznaka]"
+    },
+    {
+      "id": "QSU",
+      "label": "Frekvencija za predaju ili odgovor",
+      "sourceId": "ref-q-codes",
+      "question": "Trebam li odašiljati ili odgovoriti na ovoj frekvenciji?",
+      "statement": "Odašilji ili odgovori na ovoj frekvenciji.",
+      "scenario": "U dogovoru o nastavku razmjene provjeravaš treba li i odgovor poslati na frekvenciji na kojoj ste već u vezi.",
+      "usage": "Ako iza koda navedeš drugu frekvenciju, uputa se odnosi na nju."
+    },
+    {
+      "id": "QSV",
+      "label": "Niz znakova V za provjeru signala",
+      "sourceId": "ref-q-codes",
+      "question": "Trebam li poslati niz znakova V za provjeru?",
+      "statement": "Pošalji niz znakova V na ovoj frekvenciji.",
+      "scenario": "Za dogovorenu tehničku provjeru treba ti ponavljajući telegrafski signal. Tražiš niz slova V.",
+      "usage": "Slovo V u Morseovu kodu ima tri točke i crticu. Po potrebi navedi frekvenciju provjere."
+    },
+    {
+      "id": "QSW",
+      "label": "Frekvencija na kojoj će druga postaja odašiljati",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Hoćeš li odašiljati na 14 027 kHz?",
+      "statement": "Odašiljat ću na 14 027 kHz.",
+      "scenario": "Dogovarate odvojene frekvencije predaje i prijma. Prije nego ugodiš prijamnik, provjeriš na kojoj će frekvenciji odašiljati sugovornik.",
+      "usage": "QSW pita gdje će sugovornik odašiljati. QSX se odnosi na slušanje, a QSY na promjenu frekvencije predaje."
+    },
+    {
+      "id": "QSX",
+      "label": "Slušanje na navedenoj frekvenciji",
+      "sourceId": "iaru-shorthand",
+      "question": "Možeš li slušati na navedenoj frekvenciji?",
+      "statement": "Slušaj na 14 030 kHz.",
+      "scenario": "Za sljedeći dio veze sugovornik ti navodi frekvenciju na koju treba ugoditi prijamnik.",
+      "usage": "QSX se odnosi na prijam. U priručniku IARU-a može biti uputa da slušaš na zadanoj frekvenciji. U tablici ITU-a odgovor ima smisao „Slušam na navedenoj frekvenciji”.",
+      "statementExample": "QSX 14030 kHz"
+    },
+    {
+      "id": "QSZ",
+      "label": "Ponavljanje svake riječi ili skupine znakova",
+      "sourceId": "arrl-cw-messages",
+      "question": "Trebam li svaku riječ ili skupinu znakova poslati dvaput?",
+      "statement": "Svaku riječ ili skupinu znakova pošalji dvaput.",
+      "scenario": "Uvjeti prijma otežavaju zapisivanje poruke. Prije slanja zamoliš operatora da odmah ponovi svaku skupinu znakova.",
+      "usage": "Ako treba drukčiji broj ponavljanja, navedi ga iza koda.",
+      "statementExample": "QSZ 2"
+    },
+    {
+      "id": "QTA",
+      "label": "Poništavanje poruke",
+      "sourceId": "itu-traffic-codes",
+      "question": "Trebam li poništiti poruku s navedenim brojem?",
+      "statement": "Poništi poruku broj 12.",
+      "scenario": "U vježbi prijenosa poruka utvrdiš da poruka broj 12 više ne vrijedi. Uputiš drugu postaju da je poništi.",
+      "usage": "Navedi broj poruke kako biste oboje znali koji se zapis poništava.",
+      "statementExample": "QTA 12"
+    },
+    {
+      "id": "QTB",
+      "label": "Provjera broja riječi",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Podudara li se naš broj riječi u poruci?",
+      "statement": "Moj se broj riječi ne podudara s tvojim.",
+      "scenario": "Zapisao si cijelu poruku, ali izbrojio si jednu riječ manje od najavljenog broja. Provjeravaš slaže li se broj kod oba operatora.",
+      "usage": "Odgovor bez upitnika javlja da se broj ne podudara. Početna slova ili znamenke skupina mogu pomoći pronaći razliku."
+    },
+    {
+      "id": "QTC",
+      "label": "Broj poruka za prijenos",
+      "sourceId": "arrl-cw-messages",
+      "question": "Koliko poruka imaš za slanje?",
+      "statement": "Imam tri poruke za slanje.",
+      "scenario": "U telegrafskoj mreži prije prijenosa želiš saznati koliko poruka druga postaja treba poslati.",
+      "usage": "Broj iza koda označava koliko poruka čeka na slanje.",
+      "statementExample": "QTC 3"
+    },
+    {
+      "id": "QTR",
+      "label": "Točno vrijeme",
+      "sourceId": "ref-q-codes",
+      "question": "Koliko je točno sati?",
+      "statement": "Točno je 14:30 po UTC-u.",
+      "scenario": "Prije bilježenja veze provjeravaš je li sat koji upotrebljavaš za dnevnik točan.",
+      "usage": "Ako postoji mogućnost zabune, izričito navedi UTC ili drugu vremensku zonu.",
+      "statementExample": "QTR 1430 UTC"
+    },
+    {
+      "id": "QTV",
+      "label": "Praćenje dogovorene frekvencije",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Da za tebe pratim 7 035 kHz od 18 do 18.15 UTC?",
+      "statement": "Prati za mene 7 035 kHz od 18 do 18.15 UTC.",
+      "scenario": "Drugi operator nakratko odlazi s postaje. Ponudiš da u dogovorenom razdoblju slušaš hoće li se na određenoj frekvenciji javiti postaja koju očekuje.",
+      "usage": "Navedi frekvenciju i razdoblje slušanja. UTC je usklađeno svjetsko vrijeme."
+    },
+    {
+      "id": "QTX",
+      "label": "Spremnost postaje za nastavak veze",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Može li tvoja postaja ostati spremna za nastavak veze do moje sljedeće obavijesti?",
+      "statement": "Moja će postaja ostati spremna za nastavak veze do sljedeće obavijesti.",
+      "scenario": "Privremeno prekidate razmjenu poruka. Prije prekida provjeravaš hoće li sugovornik i dalje biti dostupan za nastavak.",
+      "usage": "QTX se odnosi na dostupnost postaje do daljnjega. QTV dogovara praćenje određene frekvencije u određenom razdoblju."
+    },
+    {
+      "id": "QUA",
+      "label": "Novosti o drugoj postaji",
+      "sourceId": "arrl-international-q-signals",
+      "question": "Imaš li kakvih novosti o navedenoj postaji?",
+      "statement": "Imam novosti o navedenoj postaji.",
+      "scenario": "Tijekom dogovora o okupljanju nekoliko postaja pitaš je li stigla nova informacija o sudjelovanju jedne od njih.",
+      "usage": "Uz QUA navedi postaju na koju se pitanje ili novost odnosi. QRZ služi za provjeru tko te zove."
+    },
+    {
+      "id": "QUF",
+      "label": "Potvrda primitka signala pogibelji",
+      "sourceId": "iaru-distress",
+      "question": "Jesi li primio signal pogibelji navedene postaje?",
+      "statement": "Primio sam signal pogibelji navedene postaje u 14:30 po UTC-u.",
+      "scenario": "U vježbi komunikacije u nuždi provjeravaš je li druga postaja primila signal pogibelji i u koje vrijeme.",
+      "usage": "Navedi čiji si signal primio i u koje vrijeme. Ako čuješ promet u pogibelji, prestani odašiljati i nastavi slušati na istoj frekvenciji.",
+      "statementExample": "QUF [pozivna oznaka] 1430 UTC"
+    }
+  ]
+}

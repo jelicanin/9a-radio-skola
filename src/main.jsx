@@ -313,7 +313,7 @@ function App() {
     let active = true;
     const request = Promise.all([
         import("./RadioPractice"),
-        import("./callsign-topic.mjs"),
+        view === "callsigns" ? import("./callsign-topic.mjs") : import("./qcode-topic.mjs"),
       ]).then(([{ RadioPractice: Component }, { topic }]) => ({ Component, topic }));
     request.then(
       (module) => { if (active) setPracticeModules((previous) => ({ ...previous, [view]: module })); },

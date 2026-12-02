@@ -1,8 +1,9 @@
 import { PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
+import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
 import { callsignReferenceNote, callsignStatus } from "../src/callsign-practice.mjs";
 
-const practiceTopics = { callsigns: callsignTopic };
+const practiceTopics = { callsigns: callsignTopic, qcodes: qcodeTopic };
 
 const escapeHtml = (value) =>
   value.replace(/[&<>"']/g, (character) => ({
