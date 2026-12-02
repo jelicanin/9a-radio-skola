@@ -48,9 +48,10 @@ test("all seven guide chapters and their practice answers work without JavaScrip
   assert.doesNotMatch(guide, /<h1>Postani radioamater<\/h1>/);
 });
 
-test("the three topic pages expose a reference without JavaScript", async () => {
+test("Home and the three topic pages expose a reference without JavaScript", async () => {
   const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const bandsFile = "pojasevi-i-frekvencije.html";
+  assert.ok(home.includes(`href="./${bandsFile}"`));
   const bands = staticPages[bandsFile](home);
   assert.match(bands, /<h1>Pojasevi i frekvencije<\/h1>/);
   assert.equal(bands.match(/<th scope="row">/g)?.length, 41);
@@ -61,6 +62,7 @@ test("the three topic pages expose a reference without JavaScript", async () => 
     ["pozivne-oznake.html", practiceTopics.callsigns.catalogue.rows.length, /<th scope="row">9A<\/th><td>Hrvatska/],
     ["q-kodovi.html", practiceTopics.qcodes.records.length, /<th scope="row">QRL<\/th>\s*<td>Zauzeto/],
   ]) {
+    assert.ok(home.includes(`href="./${file}"`));
     const page = staticPages[file](home);
     assert.match(page, example);
     assert.equal(page.match(/<th scope="row">/g)?.length, count);

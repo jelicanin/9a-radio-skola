@@ -701,6 +701,15 @@ function App() {
       ? "Vrijeme probnog ispita i dalje teče."
       : "Vrijeme za ovo područje je isteklo."
     : undefined;
+  const studyPosition = session.mode === "study" && session.page === "question" &&
+    Array.isArray(session.ids) && Number.isInteger(session.index) &&
+    session.index >= 0 && session.index < session.ids.length
+    ? `Pitanje ${session.index + 1} od ${session.ids.length}`
+    : undefined;
+  const resumeDescription = [
+    ["A", "P"].includes(session.cls) ? `${session.cls} razred` : undefined,
+    runningExamNote ?? studyPosition,
+  ].filter(Boolean).join(" · ");
   const labelNext =
     session.mode === "exam" &&
     (session.index === questions.length - 1 ||
@@ -964,12 +973,21 @@ function App() {
               )}
               {view === "landing" ? (
                 <Landing
-                  onStart={() => showView("config", "study")}
+                  headingRef={heading}
+                  onSetup={(event, entry) => followMenuLink(event, "config", entry)}
                   onResume={canResume ? () => showView("app") : undefined}
-                  onAbout={() => showView("about")}
+                  resumeLabel={resumeLabel}
+                  resumeDescription={resumeDescription}
+                  onAbout={(event) => followMenuLink(event, "about")}
+                  onGuide={(event) => followMenuLink(event, "guide")}
+                  onPractice={(event, topicId) => followMenuLink(event, topicId)}
                 />
               ) : view === "about" ? (
-                <About onStart={() => showView("config", "study")} />
+                <About
+                  headingRef={heading}
+                  onStart={() => showView("config", "study")}
+                  onGuide={(event) => followMenuLink(event, "guide")}
+                />
               ) : view === "guide" ? (
                 <OperatingGuide
                   headingRef={heading}
