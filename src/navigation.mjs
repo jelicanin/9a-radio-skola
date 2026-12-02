@@ -1,11 +1,16 @@
 export const HOME_HREF = "./";
 export const PRACTICE_PAGE_FILES = {
   callsigns: "pozivne-oznake.html",
+  qcodes: "q-kodovi.html",
 };
 export const PRACTICE_PAGE_METADATA = {
   callsigns: {
     title: "Pozivne oznake država",
     description: "Pronađi radioamaterske prefikse po državi, području ili početku pozivne oznake.",
+  },
+  qcodes: {
+    title: "Q-kodovi",
+    description: "Značenja Q-kodova i primjeri kada ih čuješ ili koristiš u radiovezi.",
   },
 };
 const sessionHref = "./?prikaz=sesija";

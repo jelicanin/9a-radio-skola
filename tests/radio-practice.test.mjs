@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createPracticeRound as createRound, searchPractice as searchTopic } from "../src/radio-practice.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
+import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
 import { callsignChoices } from "../src/callsign-practice.mjs";
 
-const practiceTopics = { callsigns: callsignTopic };
+const practiceTopics = { callsigns: callsignTopic, qcodes: qcodeTopic };
 const createPracticeRound = (id, ...args) => createRound(practiceTopics[id], ...args);
 const searchPractice = (id, query) => searchTopic(practiceTopics[id], query);
 
@@ -22,8 +23,12 @@ test("practice search accepts Croatian spelling, aliases, codes, and case-insens
   ]) {
     assert.ok(searchPractice("callsigns", query).some((record) => record.prefix === prefix), query);
   }
+  for (const [query, expected] of [["qRl", "QRL"], ["atmosferski sum", "QRN"]]) {
+    assert.ok(searchPractice("qcodes", query).some(({ id }) => id === expected), query);
+  }
   assert.equal(searchPractice("callsigns", " ").length, practiceTopics.callsigns.records.length);
   assert.equal(new Set(practiceTopics.callsigns.records.flatMap(({ questionIds }) => questionIds ?? [])).size, 39);
+  assert.equal(searchPractice("qcodes", "___").length, 0);
   assert.deepEqual(new Set(searchPractice("callsigns", "ja").map(({ prefix }) => prefix)), new Set(["JA"]));
   assert.ok(searchPractice("callsigns", "Japan").every(({ iso }) => iso === "JP"));
 });
@@ -358,4 +363,53 @@ test("each direction has five distinct prompts with one valid answer and sourced
       }
     }
   }
+});
+
+test("Q-code interpretation distinguishes both forms of the same code", () => {
+  for (const [id, example] of [["QSL", "QSL"], ["QRK", "QRK 4"], ["QRP", "QRP"], ["QTH", "QTH Osijek"]]) {
+    const record = practiceTopics.qcodes.records.find((entry) => entry.id === id);
+    for (const [random, form, other, message] of [
+      [() => 0, "question", "statement", `${id}?`],
+      [() => 0.75, "statement", "question", example],
+    ]) {
+      const [item] = createPracticeRound("qcodes", "code-to-meaning", { targetIds: [id], random });
+      assert.equal(item.id, `qcodes/code-to-meaning/${id}/${form}`);
+      assert.ok(item.prompt.includes(`„${message}”`));
+      assert.ok(item.explanation.indexOf(record[form]) < item.explanation.indexOf(record[other]));
+      assert.equal(item.explanation.includes(record[form]), true);
+      assert.equal(item.answerId, id);
+      assert.equal(item.sourceId, record.sourceId);
+      assert.deepEqual(item.choices.find((choice) => choice.id === id), { id, label: record[form] });
+      assert.deepEqual(item.choices.find((choice) => choice.id === `${id}/${other}`), { id: `${id}/${other}`, label: record[other] });
+      assert.equal(new Set(item.choices.map((choice) => choice.label)).size, 4);
+    }
+  }
+  for (const option of [
+    { id: "QRL", form: "question", random: () => 0, example: "QRL?" },
+    { id: "QRL", form: "statement", random: () => 0.75, example: "QRL" },
+    { id: "QRX", form: "statement", random: () => 0.75, example: "QRX 1830 UTC" },
+  ]) {
+    const [item] = createPracticeRound("qcodes", "code-to-meaning", { targetIds: [option.id], random: option.random });
+    assert.equal(item.id, `qcodes/code-to-meaning/${option.id}/${option.form}`);
+    assert.ok(item.prompt.includes(`„${option.example}”`));
+    if (option.id === "QRL") {
+      assert.match(item.prompt, /U telegrafiji, neposredno prije općeg poziva/);
+      assert.ok(item.explanation.includes("HRS-a QRL? znači „Jesi li zauzet?”"));
+    } else {
+      assert.match(item.explanation, /18:30 po UTC-u/);
+      assert.match(item.explanation, /QRX 3 obično „pričekaj tri minute”/);
+    }
+  }
+  assert.deepEqual(searchPractice("qcodes", "QRX 1830").map(({ id }) => id), ["QRX"]);
+  const round = createPracticeRound("qcodes", "code-to-meaning", { count: 15, random: () => 0 });
+  assert.equal(round.length, 15);
+  assert.equal(round.filter((item) => item.id.endsWith("/question")).length, 8);
+  assert.equal(round.filter((item) => item.id.endsWith("/statement")).length, 7);
+  assert.equal(searchPractice("qcodes", "izvrsna")[0].id, "QRK");
+});
+
+test("the round generator rejects an unavailable mode and bounds a larger round to available entries", () => {
+  assert.deepEqual(createPracticeRound("callsigns", "scenario-to-code"), []);
+  assert.deepEqual(createPracticeRound("qcodes", "meaning-to-code", { count: 0 }), []);
+  assert.equal(createPracticeRound("qcodes", "scenario-to-code", { count: 99 }).length, qcodeTopic.records.length);
 });
