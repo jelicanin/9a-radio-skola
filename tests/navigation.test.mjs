@@ -1,17 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialView, pathForView } from "../src/navigation.mjs";
+import {
+  HOME_HREF,
+  pathForView,
+  readRoute,
+  setupHref,
+} from "../src/navigation.mjs";
 
 test("the about URL opens its own page regardless of saved session", () => {
-  assert.equal(
-    initialView("/9a-radio-skola/o-projektu.html", "app", "question"),
-    "about",
+  assert.deepEqual(
+    readRoute("/9a-radio-skola/o-projektu.html", "?prikaz=sesija"),
+    { view: "about" },
   );
 });
 
-test("a saved learning session resumes on the root URL", () => {
-  assert.equal(initialView("/9a-radio-skola/", "app", "question"), "app");
-  assert.equal(initialView("/9a-radio-skola/", "about", "home"), "landing");
+test("the bare address opens Home and the session address requests resume", () => {
+  assert.equal(HOME_HREF, "./");
+  assert.deepEqual(readRoute("/9a-radio-skola/", ""), { view: "landing" });
+  assert.deepEqual(readRoute("/9a-radio-skola/index.html", ""), { view: "landing" });
+  assert.deepEqual(readRoute("/9a-radio-skola/", "?prikaz=sesija"), { view: "app" });
 });
 
 test("navigation keeps the hosting subdirectory", () => {
@@ -24,6 +31,30 @@ test("navigation keeps the hosting subdirectory", () => {
       "https://example.test/9a-radio-skola/o-projektu.html",
       "config",
     ),
-    "/9a-radio-skola/",
+    "/9a-radio-skola/?nacin=ucenje",
   );
+});
+
+test("homepage setup links choose the indicated mode under a hosting subdirectory", () => {
+  for (const [entry, parameter] of [
+    ["study", "ucenje"], ["exam", "ispit"],
+  ]) {
+    const search = `?nacin=${parameter}`;
+    assert.equal(setupHref(entry), `./${search}`);
+    assert.deepEqual(readRoute("/9a-radio-skola/", search), { view: "config", entry });
+    assert.equal(
+      pathForView("https://example.test/9a-radio-skola/o-projektu.html", "config", entry),
+      `/9a-radio-skola/${search}`,
+    );
+  }
+  assert.deepEqual(readRoute("/9a-radio-skola/", "?nacin=__proto__"), { view: "landing" });
+  assert.equal(setupHref("__proto__"), "./");
+});
+
+test("the retired showcase link opens ordinary study", () => {
+  assert.deepEqual(readRoute("/9a-radio-skola/", "?nacin=pokusna-vjezba"), { view: "config", entry: "study" });
+});
+
+test("previously shared home links still open Home", () => {
+  assert.deepEqual(readRoute("/9a-radio-skola/", "?prikaz=pocetna&nacin=ispit"), { view: "landing" });
 });

@@ -61,6 +61,7 @@ export function recordExamAttempts(
   questions,
   answers,
   recordedIds = [],
+  now = Date.now(),
 ) {
   const recorded = new Set(recordedIds);
   let updated = progress;
@@ -71,6 +72,7 @@ export function recordExamAttempts(
       updated,
       question.id,
       answers[question.id] === question.correct,
+      now,
     );
     recorded.add(question.id);
   }
