@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Theme } from "@astryxdesign/core/theme";
 import { Button } from "@astryxdesign/core/Button";
@@ -8,7 +8,6 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Grid, GridSpan } from "@astryxdesign/core/Grid";
-import { Field } from "@astryxdesign/core/Field";
 import { Section } from "@astryxdesign/core/Section";
 import { Card } from "@astryxdesign/core/Card";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -17,6 +16,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import {
   Layout,
@@ -159,36 +159,13 @@ function Segments({ label, value, options, onChange }) {
     </VStack>
   );
 }
-function Choices({ label, value, options, onChange }) {
-  const groupId = useId();
-  const labelId = `${groupId}-label`;
+function RadioChoices({ label, value, options, onChange }) {
   return (
-    <Field
-      label={label}
-      labelID={labelId}
-      inputID={groupId}
-      isGroupLabel
-      width="100%"
-    >
-      <HStack
-        id={groupId}
-        role="group"
-        aria-labelledby={labelId}
-        gap={2}
-        wrap="wrap"
-      >
-        {options.map((o) => (
-          <Button
-            key={o.value}
-            label={o.label}
-            size="lg"
-            variant={value === o.value ? "primary" : "secondary"}
-            aria-pressed={value === o.value}
-            onClick={() => onChange(o.value)}
-          />
-        ))}
-      </HStack>
-    </Field>
+    <RadioList label={label} value={value} onChange={onChange} width="100%">
+      {options.map(({ value, label }) => (
+        <RadioListItem key={value} value={value} label={label} />
+      ))}
+    </RadioList>
   );
 }
 function ResultCounts({ result, showTotal = false }) {
@@ -1086,7 +1063,7 @@ function App() {
                           hidden={selection.homeTab === "exam"}
                         >
                           <VStack gap={6}>
-                            <Choices
+                            <RadioChoices
                               label="Područje"
                               value={selection.category}
                               options={[
@@ -1099,7 +1076,7 @@ function App() {
                             />
                             {topics.length > 0 &&
                               (topics.length <= 4 ? (
-                                <Choices
+                                <RadioChoices
                                   label="Tema"
                                   value={selection.topic}
                                   options={[
@@ -1130,7 +1107,7 @@ function App() {
                               onChange={(v) => updateSelection("order", v)}
                             />
                             <VStack gap={2}>
-                              <Choices
+                              <RadioChoices
                                 label="Odabir pitanja"
                                 value={selection.focus}
                                 options={[
@@ -1145,7 +1122,7 @@ function App() {
                                 ponovno vježbati.
                               </Text>
                             </VStack>
-                            <Choices
+                            <Segments
                               label="Broj pitanja za učenje"
                               value={selection.count}
                               options={[
