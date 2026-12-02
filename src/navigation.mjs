@@ -1,10 +1,42 @@
-export function initialView(pathname, savedView, sessionPage) {
-  if (pathname.endsWith("/o-projektu.html")) return "about";
-  if (["landing", "config", "app"].includes(savedView)) return savedView;
-  return sessionPage && sessionPage !== "home" ? "app" : "landing";
+export const HOME_HREF = "./";
+export const PRACTICE_PAGE_FILES = {
+};
+export const PRACTICE_PAGE_METADATA = {
+};
+const sessionHref = "./?prikaz=sesija";
+
+const setupParameters = {
+  study: "ucenje",
+  exam: "ispit",
+};
+
+export function setupHref(entry) {
+  return Object.hasOwn(setupParameters, entry) ? `./?nacin=${setupParameters[entry]}` : "./";
 }
 
-export function pathForView(currentUrl, view) {
+export function readRoute(pathname, search) {
+  if (pathname.endsWith("/o-projektu.html")) return { view: "about" };
+  for (const [view, file] of Object.entries(PRACTICE_PAGE_FILES)) {
+    if (pathname.endsWith(`/${file}`)) return { view };
+  }
+
+  const params = new URLSearchParams(search);
+  const page = params.get("prikaz");
+  if (page === "pocetna") return { view: "landing" };
+  if (page === "sesija") return { view: "app" };
+
+  const mode = params.get("nacin");
+  const entry = mode === "pokusna-vjezba"
+    ? "study"
+    : Object.keys(setupParameters).find((key) => setupParameters[key] === mode);
+  return entry ? { view: "config", entry } : { view: "landing" };
+}
+
+export function pathForView(currentUrl, view, entry) {
   const root = new URL(".", currentUrl);
-  return new URL(view === "about" ? "o-projektu.html" : "./", root).pathname;
+  const page = view === "config"
+    ? setupHref(entry ?? "study")
+    : { about: "o-projektu.html", app: sessionHref, ...PRACTICE_PAGE_FILES }[view] ?? HOME_HREF;
+  const url = new URL(page, root);
+  return url.pathname + url.search;
 }

@@ -1,29 +1,24 @@
+export const LEARNING_STATE = "9a-learning-state-v2";
+export const PREVIOUS_LEARNING_STATE = "9a-learning-state-v1";
+const LEGACY_SESSION_LOCK = "9a-radio-skola-session";
+
 export const needsStartConfirmation = (session) => session.page !== "home";
 
-export function acquireSessionLock(locks, onState) {
-  if (!locks?.request) {
-    onState("unsupported");
-    return () => {};
-  }
-  const abort = new AbortController();
-  let release;
-  let stopped = false;
-  const hold = () => {
-    if (stopped) return;
-    onState("active");
-    return new Promise((resolve) => { release = resolve; });
-  };
-  locks.request("9a-radio-skola-session", { ifAvailable: true }, (lock) => {
-    if (lock) return hold();
-    if (stopped) return;
-    onState("waiting");
-    return locks.request("9a-radio-skola-session", { signal: abort.signal }, hold);
-  }).catch((error) => {
-    if (!stopped && error.name !== "AbortError") onState("unsupported");
+export function updateSavedLearningState(locks, expected, read, write, update, apply) {
+  const save = () => locks.request(LEARNING_STATE, () => {
+    const current = read();
+    if (current.revision !== expected.revision ||
+        (!current.revision && JSON.stringify(current) !== JSON.stringify(expected))) {
+      apply(current, true);
+      return;
+    }
+
+    const changed = update(current);
+    if (changed === current) return;
+    const next = { ...changed, revision: current.revision + 1 };
+    apply(next, write(next));
   });
-  return () => {
-    stopped = true;
-    abort.abort();
-    release?.();
-  };
+
+  // The old release holds this lock while it can still write the legacy keys.
+  return expected.revision === 0 ? locks.request(LEGACY_SESSION_LOCK, save) : save();
 }
