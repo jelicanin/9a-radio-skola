@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { createServiceWorker } from "./service-worker.mjs";
-import { createAboutPage } from "./site-pages.mjs";
+import { staticPages } from "./site-pages.mjs";
 const output = "dist";
 await mkdir(join(output, "data"), { recursive: true });
 await mkdir(join(output, "licenses"), { recursive: true });
@@ -43,7 +43,9 @@ const homeHtml = html
   .replace("./assets/manifest.webmanifest", "./manifest.webmanifest")
   .replace("./assets/icon.svg", "./icon.svg");
 await writeFile(htmlPath, homeHtml);
-await writeFile(join(output, "o-projektu.html"), createAboutPage(homeHtml));
+for (const [name, createPage] of Object.entries(staticPages)) {
+  await writeFile(join(output, name), createPage(homeHtml));
+}
 const paths = (await files(output)).sort();
 const hashes = await Promise.all(
   paths.map(async (path) =>
@@ -56,7 +58,7 @@ const version = createHash("sha256")
   .update(hashes.join(""))
   .digest("hex")
   .slice(0, 16);
-for (const name of ["index.html", "o-projektu.html"]) {
+for (const name of ["index.html", ...Object.keys(staticPages)]) {
   const path = join(output, name);
   const page = await readFile(path, "utf8");
   await writeFile(

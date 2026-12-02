@@ -1,0 +1,36 @@
+{
+  "scope": "HRS exam prefix examples. Each row represents one reviewed exercise example, with additional prefixes and territories covered separately in the future catalog.",
+  "checkedOn": "2026-11-24",
+  "sources": {
+    "syllabus": "https://www.hamradio.hr/kako-postati-radioamater/",
+    "allocation": "https://www.itu.int/gladapp/Allocation/CallSigns",
+    "croatia": "https://narodne-novine.nn.hr/clanci/sluzbeni/full/2022_12_150_2313.html",
+    "uk": "https://www.ofcom.org.uk/siteassets/resources/documents/manage-your-licence/amateur/amateur_radio_licence_guidance_for_licensees.pdf?v=368087"
+  },
+  "mappings": [
+    { "id": "hr-9a", "prefix": "9A", "place": "Hrvatska", "questionIds": ["hrs-a-o38", "hrs-p-o31"] },
+    { "id": "si-s5", "prefix": "S5", "place": "Slovenija", "questionIds": ["hrs-a-o58", "hrs-p-o49"] },
+    { "id": "hu-ha", "prefix": "HA", "place": "Mađarska", "questionIds": ["hrs-a-o59", "hrs-p-o50"] },
+    { "id": "at-oe", "prefix": "OE", "place": "Austrija", "questionIds": ["hrs-a-o60", "hrs-p-o51"] },
+    { "id": "de-dl", "prefix": "DL", "place": "Njemačka", "questionIds": ["hrs-a-o61", "hrs-p-o52"] },
+    { "id": "pl-sp", "prefix": "SP", "place": "Poljska", "questionIds": ["hrs-a-o62", "hrs-p-o53"] },
+    { "id": "ba-e7", "prefix": "E7", "place": "Bosna i Hercegovina", "questionIds": ["hrs-a-o63", "hrs-p-o54"] },
+    { "id": "mk-z3", "prefix": "Z3", "place": "Sjeverna Makedonija", "aliases": ["Makedonija"], "questionIds": ["hrs-a-o64", "hrs-p-o55"] },
+    { "id": "bg-lz", "prefix": "LZ", "place": "Bugarska", "questionIds": ["hrs-a-o65", "hrs-p-o56"] },
+    { "id": "es-ea", "prefix": "EA", "place": "Španjolska", "questionIds": ["hrs-a-o66", "hrs-p-o57"] },
+    { "id": "gb-g", "prefix": "G", "place": "Ujedinjeno Kraljevstvo", "aliases": ["Velika Britanija"], "note": "Pozivna oznaka može sadržavati dodatno regionalno slovo.", "questionIds": ["hrs-a-o67", "hrs-p-o58"] },
+    { "id": "gr-sv", "prefix": "SV", "place": "Grčka", "questionIds": ["hrs-a-o68", "hrs-p-o59"] },
+    { "id": "no-la", "prefix": "LA", "place": "Norveška", "questionIds": ["hrs-a-o69", "hrs-p-o60"] },
+    { "id": "se-sm", "prefix": "SM", "place": "Švedska", "questionIds": ["hrs-a-o70"] },
+    { "id": "us-w", "prefix": "W", "place": "Sjedinjene Američke Države", "aliases": ["SAD"], "questionIds": ["hrs-a-o71", "hrs-p-o61"] },
+    { "id": "br-py", "prefix": "PY", "place": "Brazil", "questionIds": ["hrs-a-o72"] },
+    { "id": "ar-lu", "prefix": "LU", "place": "Argentina", "questionIds": ["hrs-a-o73"] },
+    { "id": "in-vu", "prefix": "VU", "place": "Indija", "questionIds": ["hrs-a-o74"] },
+    { "id": "za-zs", "prefix": "ZS", "place": "Južnoafrička Republika", "questionIds": ["hrs-a-o75"] },
+    { "id": "au-vk", "prefix": "VK", "place": "Australija", "questionIds": ["hrs-a-o76"] },
+    { "id": "nz-zl", "prefix": "ZL", "place": "Novi Zeland", "questionIds": ["hrs-a-o77"] },
+    { "id": "nl-pa", "prefix": "PA", "place": "Nizozemska", "questionIds": ["hrs-a-o78", "hrs-p-o62"] },
+    { "id": "il-4x", "prefix": "4X", "place": "Izrael", "questionIds": ["hrs-a-o79"] },
+    { "id": "it-i", "prefix": "I", "place": "Italija", "questionIds": ["hrs-p-o63"] }
+  ]
+}

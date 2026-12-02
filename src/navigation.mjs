@@ -1,7 +1,12 @@
 export const HOME_HREF = "./";
 export const PRACTICE_PAGE_FILES = {
+  callsigns: "pozivne-oznake.html",
 };
 export const PRACTICE_PAGE_METADATA = {
+  callsigns: {
+    title: "Pozivne oznake država",
+    description: "Pronađi radioamaterske prefikse po državi, području ili početku pozivne oznake.",
+  },
 };
 const sessionHref = "./?prikaz=sesija";
 
