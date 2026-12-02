@@ -33,6 +33,7 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Landing, About } from "./Information";
 import { OperatingGuide } from "./OperatingGuide";
+import { QuestionLesson } from "./QuestionLesson.jsx";
 import { operatingGuide } from "../data/operating-guide.mjs";
 import {
   HOME_HREF,
@@ -1408,19 +1409,7 @@ function App() {
                             <Text as="p" type="supporting">
                               Odgovor prema ključu HRS-a: {q.correct.toUpperCase()}
                             </Text>
-                            {lesson && (
-                              <>
-                                <Heading level={3}>{lesson.title}</Heading>
-                                {lesson.paragraphs.map((paragraph, index) => (
-                                  <Text as="p" key={index}>{paragraph}</Text>
-                                ))}
-                                {lesson.source && (
-                                  <Link href={lesson.source} isExternalLink isStandalone newTabLabel="(otvara se u novoj kartici)">
-                                    {lesson.sourceReference || "Izvor"}
-                                  </Link>
-                                )}
-                              </>
-                            )}
+                            {lesson && <QuestionLesson key={q.id} lesson={lesson} />}
                           </VStack>
                         </Section>
                       </VStack>
