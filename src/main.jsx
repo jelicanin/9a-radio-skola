@@ -34,6 +34,8 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Landing, About } from "./Information";
 import {
   HOME_HREF,
+  PRACTICE_PAGE_FILES,
+  PRACTICE_PAGE_METADATA,
   pathForView,
   readRoute,
 } from "./navigation.mjs";
@@ -241,10 +243,12 @@ function AppHeader({ menuOpen = false, onHome, onMenu }) {
 }
 function App() {
   const persistent = typeof navigator.locks?.request === "function";
+  const [topicRounds, setTopicRounds] = useState({});
   const isNarrow = useMediaQuery("(max-width: 43.75rem)");
   const isHomeStacked = useMediaQuery("(max-width: 54rem)");
   const [bank, setBank] = useState(null),
     [failure, setFailure] = useState(false);
+  const [practiceModules, setPracticeModules] = useState({});
   const [learningState, replaceLearningState] = useState(readLearningState);
   const { progress, session } = learningState;
   const memoryOnly = useRef(!persistent);
@@ -291,6 +295,9 @@ function App() {
     ...(initialRoute.entry && { homeTab: initialRoute.entry === "exam" ? "exam" : "study" }),
   }));
   const [view, setView] = useState(initialRoute.view);
+  const isPractice = Object.hasOwn(PRACTICE_PAGE_FILES, view);
+  const practiceModule = isPractice ? practiceModules[view] : undefined;
+  const Practice = practiceModule?.Component;
   const reviewingSection = session.page === "section-review";
   const reviewing = session.page === "review" || reviewingSection;
   const [menu, setMenu] = useState(false), [now, setNow] = useState(Date.now());
@@ -299,6 +306,21 @@ function App() {
     [startError, setStartError] = useState(false),
     [questionNavigator, setQuestionNavigator] = useState(false);
   const heading = useRef(null);
+  const feedbackHeading = useRef(null);
+  const lastFocusKey = useRef(null);
+  useEffect(() => {
+    if (!isPractice || practiceModule !== undefined) return;
+    let active = true;
+    const request = Promise.all([
+        import("./RadioPractice"),
+        import("./callsign-topic.mjs"),
+      ]).then(([{ RadioPractice: Component }, { topic }]) => ({ Component, topic }));
+    request.then(
+      (module) => { if (active) setPracticeModules((previous) => ({ ...previous, [view]: module })); },
+      () => { if (active) setPracticeModules((previous) => ({ ...previous, [view]: null })); },
+    );
+    return () => { active = false; };
+  }, [isPractice, practiceModule, view]);
   useEffect(() => {
     if ((view !== "config" && view !== "app") || bank || failure) return;
     let active = true;
@@ -326,9 +348,9 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      (({ about: "O projektu" }[view])
+      ((isPractice ? PRACTICE_PAGE_METADATA[view].title : { about: "O projektu" }[view])
         ?? "Postani radioamater – priprema za ispit") + " | 9A Radio škola";
-  }, [view]);
+  }, [view, isPractice]);
   useEffect(() => {
     const onPopState = () => {
       const { view: nextView, entry } = readRoute(window.location.pathname, window.location.search);
@@ -657,9 +679,10 @@ function App() {
   const revealed = reviewing || (session.mode === "study" && session.checked),
     selected = q ? session.answers[q.id] : null,
     lesson = q ? reviewedLesson(q) : null;
-  const contentPending = !bank;
-  const contentError = failure;
+  const contentPending = isPractice ? practiceModule === undefined : !bank;
+  const contentError = isPractice ? practiceModule === null : failure;
   const promptImage = q ? questionImage(q) : null;
+  const verdict = selected == null ? "Bez odgovora" : selected === q?.correct ? "Točno" : "Netočno";
   const examRules = EXAM_RULES[session.cls || selection.cls];
   const remaining = session.section
     ? Math.ceil(examSectionRemaining(session.section, now) / 1000)
@@ -706,6 +729,24 @@ function App() {
   const completedPassed = completedResult && completedResult.correct * 100 >= examRules.threshold * completedResult.total;
   const reviewPosition = reviewingSection ? sectionReview.indexOf(session.index) : session.index;
   const reviewLength = reviewingSection ? sectionReview.length : questions.length;
+  const focusFeedback = view === "app" && session.page === "question" && revealed;
+  const focusKey = [view, view === "app" ? session.page : "", view === "app" ? q?.id : "", focusFeedback, contentPending, contentError].join(":");
+  useEffect(() => {
+    if (lastFocusKey.current === null) {
+      lastFocusKey.current = focusKey;
+      return;
+    }
+    if (lastFocusKey.current === focusKey) return;
+    lastFocusKey.current = focusKey;
+    const target = focusFeedback ? feedbackHeading.current : heading.current;
+    if (isPractice) {
+      // The lazy practice panel may already have received keyboard focus.
+      if (document.activeElement === document.body) target?.focus();
+      return;
+    }
+    const frame = requestAnimationFrame(() => target?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [focusKey, focusFeedback, isPractice, view]);
   const nextAction = !reviewing && (session.mode === "exam" || revealed) && (
     <Button
       key="next"
@@ -917,6 +958,20 @@ function App() {
                 />
               ) : view === "about" ? (
                 <About onStart={() => showView("config", "study")} />
+              ) : Practice && isPractice ? (
+                <Practice
+                  key={view}
+                  topic={practiceModule.topic}
+                  headingRef={heading}
+                  onResume={canResume ? (event) => followMenuLink(event, "app") : undefined}
+                  resumeLabel={resumeLabel}
+                  runningExamNote={runningExamNote}
+                  round={topicRounds[view] ?? null}
+                  onRoundChange={(update) => setTopicRounds((previous) => ({
+                    ...previous,
+                    [view]: update(previous[view] ?? null),
+                  }))}
+                />
               ) : contentError ? (
                 <section>
                   <Heading ref={heading} tabIndex={-1} level={1}>Podaci nisu dostupni</Heading>
@@ -925,7 +980,7 @@ function App() {
                   </Text>
                   <Button
                     label="Pokušaj ponovno"
-                    onClick={() => setFailure(false)}
+                    onClick={isPractice ? () => window.location.reload() : () => setFailure(false)}
                   />
                 </section>
               ) : contentPending ? (
@@ -1328,25 +1383,28 @@ function App() {
                         })}
                       </Grid>
                     </VStack>
-                    {revealed && lesson && (
-                      <VStack paddingBlockStart={isNarrow ? 3 : 4}>
+                    {revealed && (
+                      <VStack paddingBlockEnd={isNarrow ? 3 : 4}>
                         <Section variant="information-panel" padding={isNarrow ? 3 : 4}>
-                          <VStack as="article" gap={2}>
-                            <Heading level={2}>{lesson.title}</Heading>
-                            {lesson.paragraphs.map((p, i) => (
-                              <Text as="p" display="block" key={i}>
-                                {p}
-                              </Text>
-                            ))}
-                            {lesson.source && (
-                              <Link
-                                href={lesson.source}
-                                isExternalLink
-                                isStandalone
-                                newTabLabel="(otvara se u novoj kartici)"
-                              >
-                                {lesson.sourceReference || "Izvor"}
-                              </Link>
+                          <VStack as="article" gap={3}>
+                            <Heading ref={feedbackHeading} tabIndex={-1} level={3} accessibilityLevel={2}>
+                              {verdict}
+                            </Heading>
+                            <Text as="p" type="supporting">
+                              Odgovor prema ključu HRS-a: {q.correct.toUpperCase()}
+                            </Text>
+                            {lesson && (
+                              <>
+                                <Heading level={3}>{lesson.title}</Heading>
+                                {lesson.paragraphs.map((paragraph, index) => (
+                                  <Text as="p" key={index}>{paragraph}</Text>
+                                ))}
+                                {lesson.source && (
+                                  <Link href={lesson.source} isExternalLink isStandalone newTabLabel="(otvara se u novoj kartici)">
+                                    {lesson.sourceReference || "Izvor"}
+                                  </Link>
+                                )}
+                              </>
                             )}
                           </VStack>
                         </Section>

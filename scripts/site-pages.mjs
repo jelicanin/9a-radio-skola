@@ -1,3 +1,24 @@
+import { PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
+import { topic as callsignTopic } from "../src/callsign-topic.mjs";
+import { callsignReferenceNote, callsignStatus } from "../src/callsign-practice.mjs";
+
+const practiceTopics = { callsigns: callsignTopic };
+
+const escapeHtml = (value) =>
+  value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+
+function createStaticPage(homeHtml, title, description, content) {
+  return homeHtml
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)} | 9A Radio škola</title>`)
+    .replace(
+      /(<meta\s+name="description"\s+content=")[^"]*(")/,
+      (_, opening, closing) => opening + escapeHtml(description) + closing,
+    )
+    .replace(/<div id="app">[\s\S]*?<\/div>/, () => `<div id="app">\n      ${content}\n    </div>`);
+}
+
 export function createAboutPage(homeHtml) {
   const content = `<main>
         <h1>O projektu</h1>
@@ -10,17 +31,80 @@ export function createAboutPage(homeHtml) {
         <p><a href="https://www.hamradio.hr/kako-postati-radioamater/" target="_blank" rel="noopener noreferrer">Službene ispitne informacije i materijali HRS-a</a></p>
         <p>9A Radio škola entuzijastički je projekt za pomoć pri učenju. Nije službena aplikacija HRS-a i nije povezana s Hrvatskim radioamaterskim savezom.</p>
       </main>`;
-  return homeHtml
-    .replace(
-      /<title>[^<]*<\/title>/,
-      "<title>O projektu | 9A Radio škola</title>",
-    )
-    .replace(
-      /(<meta\s+name="description"\s+content=")[^"]*(")/,
-      "$1Saznaj više o 9A Radio školi, izvorima ispitnih pitanja i pripremi za radioamaterski ispit.$2",
-    )
-    .replace(
-      /<div id="app">[\s\S]*?<\/div>/,
-      `<div id="app">\n      ${content}\n    </div>`,
-    );
+  return createStaticPage(
+    homeHtml,
+    "O projektu",
+    "Saznaj više o 9A Radio školi, izvorima ispitnih pitanja i pripremi za radioamaterski ispit.",
+    content,
+  );
 }
+
+function sourceList(sources) {
+  return `<ul>${sources.map(([label, href]) =>
+    `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`,
+  ).join("")}</ul>`;
+}
+
+function callsignReferenceRow({ prefix, place, rules }, sources) {
+  const details = rules.map(({ variants, status, notes, area, examPrefixes, sourceId }) => {
+    const source = sources[sourceId];
+    return `<p>
+      ${variants ? `<strong>${escapeHtml(variants)}</strong><br>` : ""}
+      ${[area, callsignStatus[status], notes].filter(Boolean).map(escapeHtml).join(" · ")}
+      ${examPrefixes ? `<br>Primjer iz ispita HRS-a · ${escapeHtml(examPrefixes)}` : ""}
+      ${source ? `<br><a href="${escapeHtml(source.url)}">${escapeHtml(source.title || source.reference)}</a>` : ""}
+    </p>`;
+  }).join("");
+  return `<tr><th scope="row">${escapeHtml(prefix || "—")}</th><td>${escapeHtml(place)}
+    <details><summary><small aria-hidden="true">?</small> Detalji za ${escapeHtml(place)}</summary>
+      ${details}
+    </details></td></tr>`;
+}
+
+export function createPracticePage(homeHtml, topicId) {
+  const { title, description, records, sources, catalogue } = practiceTopics[topicId];
+  const practiceSources = Object.values(sources);
+  const content = `<main>
+    <a href="./">Početna stranica</a>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(description)}</p>
+    <h2>Popis</h2>
+    <p>Za interaktivnu vježbu uključi JavaScript.</p>
+    ${topicId === "callsigns" ? `<p>${escapeHtml(callsignReferenceNote)}</p>` : ""}
+    ${topicId === "callsigns" ? `
+      <table aria-label="Popis pozivnih oznaka">
+        <thead><tr><th scope="col">Prefiks</th><th scope="col">Država ili područje</th></tr></thead>
+        <tbody>${catalogue.rows.map((row) => callsignReferenceRow(row, sources)).join("")}</tbody>
+      </table>` : `
+      <table aria-label="Popis Q-kodova">
+        <thead><tr><th scope="col">Q-kod</th><th scope="col">Značenje</th></tr></thead>
+        <tbody>${records.map(({ id, label, question, statement, statementExample, scenario, usage }) => `
+          <tr>
+            <th scope="row">${escapeHtml(id)}</th>
+            <td>${escapeHtml(label)}
+              <details>
+                <summary><small aria-hidden="true">?</small> Detalji za ${escapeHtml(id)}</summary>
+                <p><strong>Pitanje</strong> · ${escapeHtml(question)}</p>
+                <p><strong>Odgovor ili uputa</strong> · ${statementExample ? `„${escapeHtml(statementExample)}” · ` : ""}${escapeHtml(statement)}</p>
+                <p><strong>U radiovezi</strong> · ${escapeHtml(scenario)}</p>
+                ${usage ? `<p>${escapeHtml(usage)}</p>` : ""}
+              </details>
+            </td>
+          </tr>`).join("")}</tbody>
+      </table>`}
+    ${practiceSources.length ? `<h2>Izvori</h2>${sourceList(practiceSources.map(({ title, reference, url }) => [title || reference, url]))}` : ""}
+    ${practiceSources.filter(({ licenseNotice }) => licenseNotice).map(({ title, licenseNotice }) =>
+      `<details><summary>${escapeHtml(title)} · Licenca</summary>${licenseNotice.trim().split(/\n\s*\n/).map((paragraph) =>
+        `<p>${escapeHtml(paragraph)}</p>`,
+      ).join("")}</details>`,
+    ).join("")}
+  </main>`;
+  return createStaticPage(homeHtml, title, description, content);
+}
+
+export const staticPages = {
+  "o-projektu.html": createAboutPage,
+  ...Object.fromEntries(Object.entries(PRACTICE_PAGE_FILES).map(([topicId, file]) => [
+    file, (homeHtml) => createPracticePage(homeHtml, topicId),
+  ])),
+};

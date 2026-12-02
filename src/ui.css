@@ -48,3 +48,63 @@ figure img,
   position: absolute;
   inset-inline-end: var(--spacing-3);
 }
+
+/* Reference tables on narrow and short touch viewports. */
+@media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 32rem) and (pointer: coarse) {
+  .mobile-reference-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .mobile-reference-table :is(th, td) {
+    padding-inline: var(--spacing-2);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .mobile-reference-table col:last-child {
+    width: calc(var(--spacing-11) + var(--spacing-2)) !important;
+  }
+  .mobile-reference-table .reference-details-toggle {
+    padding-inline: 0;
+    text-align: end;
+  }
+  .mobile-reference-table--qcodes col:first-child {
+    width: calc(var(--spacing-12) + var(--spacing-8)) !important;
+  }
+  .mobile-reference-table--callsigns col:first-child {
+    width: min(38%, calc(var(--spacing-12) * 3)) !important;
+  }
+  .mobile-reference-table tr[data-record-expanded="true"] > :is(th, td) {
+    background: var(--color-background-muted);
+  }
+  .mobile-reference-table--bands col:nth-child(2) {
+    width: clamp(calc(var(--spacing-12) + var(--spacing-1)), 20%, calc(var(--spacing-12) * 3));
+  }
+  .mobile-reference-table--bands .reference-main-cell {
+    border-block-end-style: none;
+  }
+  .mobile-reference-table--bands .reference-band-summary {
+    padding-block-start: 0;
+    padding-block-end: var(--spacing-3);
+  }
+  .mobile-reference-table--bands tr[data-record-expanded="true"] .reference-band-summary {
+    border-block-end-style: none;
+  }
+  .mobile-reference-table--qcodes .reference-q-code,
+  .mobile-reference-table--bands .reference-band-label,
+  .mobile-reference-table--bands thead th:nth-child(2) {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+  }
+  .mobile-reference-table--bands :is(th, td):not(.reference-details-toggle, .reference-expanded, .reference-band-summary) {
+    padding-inline: var(--spacing-1);
+  }
+  .mobile-reference-table--bands .reference-band-summary,
+  .mobile-reference-table .reference-expanded,
+  :is(.mobile-reference-table--qcodes, .mobile-reference-table--callsigns) tbody tr[data-record-expanded="false"] > :is(th, td) {
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+  :is(.mobile-reference-table--qcodes, .mobile-reference-table--callsigns) tbody tr[data-record-expanded="true"]:has(button) > :is(th, td),
+  .mobile-reference-table--bands tr[data-record-expanded="true"] .reference-band-summary {
+    border-block-end-style: none;
+  }
+}

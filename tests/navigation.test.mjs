@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   HOME_HREF,
+  PRACTICE_PAGE_FILES,
   pathForView,
   readRoute,
   setupHref,
@@ -19,6 +20,16 @@ test("the bare address opens Home and the session address requests resume", () =
   assert.deepEqual(readRoute("/9a-radio-skola/", ""), { view: "landing" });
   assert.deepEqual(readRoute("/9a-radio-skola/index.html", ""), { view: "landing" });
   assert.deepEqual(readRoute("/9a-radio-skola/", "?prikaz=sesija"), { view: "app" });
+});
+
+test("topic practices have direct routes under the app root", () => {
+  for (const [view, file] of Object.entries(PRACTICE_PAGE_FILES)) {
+    const base = "https://example.test/9a-radio-skola/";
+    assert.deepEqual(readRoute(`/9a-radio-skola/${file}`, "?prikaz=sesija"), { view });
+    assert.equal(pathForView(base, view), `/9a-radio-skola/${file}`);
+    assert.equal(pathForView(base + file, "landing"), "/9a-radio-skola/");
+    assert.equal(pathForView(base + file, "app"), "/9a-radio-skola/?prikaz=sesija");
+  }
 });
 
 test("navigation keeps the hosting subdirectory", () => {
@@ -55,6 +66,6 @@ test("the retired showcase link opens ordinary study", () => {
   assert.deepEqual(readRoute("/9a-radio-skola/", "?nacin=pokusna-vjezba"), { view: "config", entry: "study" });
 });
 
-test("previously shared home links still open Home", () => {
+test("previously shared home links still open Home and static routes stay explicit", () => {
   assert.deepEqual(readRoute("/9a-radio-skola/", "?prikaz=pocetna&nacin=ispit"), { view: "landing" });
 });
