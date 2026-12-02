@@ -198,6 +198,7 @@ export function Landing({
 
 export function About({ onStart, onGuide, headingRef }) {
   const wide = useMediaQuery("(min-width: 48rem)");
+  const sectionPadding = wide ? 8 : 5;
   return (
     <VStack as="section" gap={10} width="100%">
       <VStack gap={6} hAlign="center" paddingBlock={wide ? 8 : 4}>
@@ -214,7 +215,7 @@ export function About({ onStart, onGuide, headingRef }) {
           <Button label="Kreni s učenjem" variant="primary" size="lg" onClick={onStart} />
         )}
       </VStack>
-      <Section variant="transparent" padding={0}>
+      <Section variant="transparent" padding={0} paddingInline={sectionPadding}>
         <VStack gap={3} maxWidth="48rem">
           <Heading level={2}>Kako učiti?</Heading>
           <Text as="p" textWrap="pretty">
@@ -229,7 +230,7 @@ export function About({ onStart, onGuide, headingRef }) {
           <GuideLink onClick={onGuide} />
         </VStack>
       </Section>
-      <Section variant="information-panel" padding={wide ? 8 : 5}>
+      <Section variant="information-panel" padding={sectionPadding}>
         <VStack gap={6}>
           <VStack gap={3} maxWidth="48rem">
             <Heading level={2}>Ispitni materijali</Heading>
