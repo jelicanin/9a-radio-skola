@@ -311,7 +311,9 @@ function App() {
   useEffect(() => {
     if (!isPractice || practiceModule !== undefined) return;
     let active = true;
-    const request = Promise.all([
+    const request = view === "bands"
+      ? import("./BandsReference").then(({ BandsReference: Component }) => ({ Component }))
+      : Promise.all([
         import("./RadioPractice"),
         view === "callsigns" ? import("./callsign-topic.mjs") : import("./qcode-topic.mjs"),
       ]).then(([{ RadioPractice: Component }, { topic }]) => ({ Component, topic }));

@@ -2,6 +2,7 @@ import { PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
 import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
 import { callsignReferenceNote, callsignStatus } from "../src/callsign-practice.mjs";
+import { bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent } from "../src/bands-reference.mjs";
 
 const practiceTopics = { callsigns: callsignTopic, qcodes: qcodeTopic };
 
@@ -63,6 +64,9 @@ function callsignReferenceRow({ prefix, place, rules }, sources) {
 }
 
 export function createPracticePage(homeHtml, topicId) {
+  if (topicId === "bands") {
+    return createStaticPage(homeHtml, bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent());
+  }
   const { title, description, records, sources, catalogue } = practiceTopics[topicId];
   const practiceSources = Object.values(sources);
   const content = `<main>
