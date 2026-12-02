@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createAboutPage, staticPages } from "../scripts/site-pages.mjs";
+import { createAboutPage, createOperatingGuidePage, staticPages } from "../scripts/site-pages.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
 import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
 
@@ -18,6 +18,34 @@ test("about page has its own searchable content and keeps the app entry", async 
   assert.match(about, /hamradio\.hr\/kako-postati-radioamater/);
   assert.match(about, /src="\.\/src\/main\.jsx"/);
   assert.doesNotMatch(about, /<h1>Postani radioamater<\/h1>/);
+});
+
+test("all seven guide chapters and their practice answers work without JavaScript", async () => {
+  const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const guide = createOperatingGuidePage(home);
+  assert.match(guide, /<title>Operatorska praksa/);
+  assert.match(guide, /<h1>Operatorska praksa<\/h1>/);
+  for (const id of [
+    "prije-odasiljanja", "prva-veza", "repetitori", "dnevnik-i-oznake",
+    "smetnje-i-hitnost", "dx-split-i-pileup", "rad-u-inozemstvu",
+  ]) {
+    assert.ok(guide.includes(`href="#${id}"`));
+    assert.ok(guide.includes(`id="${id}"`));
+  }
+  assert.equal(guide.match(/<summary>Prikaži odgovor<\/summary>/g)?.length, 6);
+  assert.match(guide, /Primjer zapisa u dnevniku/);
+  assert.match(guide, /2 m · F3E \(analogni FM govor\) · 5 W/u);
+  assert.match(guide, /#page=45">IARU · provjera frekvencije/u);
+  assert.match(guide, /#page=52">IARU · odgovor na opći poziv/u);
+  assert.match(guide, /docdb\.cept\.org\/document\/925/);
+  assert.match(guide, /docdb\.cept\.org\/document\/1024/);
+  assert.match(guide, /narodne-novine\.nn\.hr/);
+  assert.match(guide, /2026_04_45_523\.html/);
+  assert.match(guide, /civilna-zastita\.gov\.hr\/broj-112\/81/);
+  assert.match(guide, /9A2JK/);
+  assert.match(guide, /<details>/);
+  assert.match(guide, /src="\.\/src\/main\.jsx"/);
+  assert.doesNotMatch(guide, /<h1>Postani radioamater<\/h1>/);
 });
 
 test("the three topic pages expose a reference without JavaScript", async () => {

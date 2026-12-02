@@ -32,8 +32,11 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Landing, About } from "./Information";
+import { OperatingGuide } from "./OperatingGuide";
+import { operatingGuide } from "../data/operating-guide.mjs";
 import {
   HOME_HREF,
+  OPERATING_GUIDE_FILE,
   PRACTICE_PAGE_FILES,
   PRACTICE_PAGE_METADATA,
   pathForView,
@@ -350,7 +353,7 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      ((isPractice ? PRACTICE_PAGE_METADATA[view].title : { about: "O projektu" }[view])
+      ((isPractice ? PRACTICE_PAGE_METADATA[view].title : { about: "O projektu", guide: operatingGuide.title }[view])
         ?? "Postani radioamater – priprema za ispit") + " | 9A Radio škola";
   }, [view, isPractice]);
   useEffect(() => {
@@ -740,6 +743,10 @@ function App() {
     }
     if (lastFocusKey.current === focusKey) return;
     lastFocusKey.current = focusKey;
+    if (
+      view === "guide" &&
+      operatingGuide.chapters.some(({ id }) => window.location.hash === `#${id}`)
+    ) return;
     const target = focusFeedback ? feedbackHeading.current : heading.current;
     if (isPractice) {
       // The lazy practice panel may already have received keyboard focus.
@@ -809,6 +816,9 @@ function App() {
                     </Link>
                     <Link href="./o-projektu.html" isStandalone onClick={(event) => followMenuLink(event, "about")}>
                       O projektu
+                    </Link>
+                    <Link href={`./${OPERATING_GUIDE_FILE}`} isStandalone onClick={(event) => followMenuLink(event, "guide")}>
+                      {operatingGuide.title}
                     </Link>
                     {session.page !== "home" && (
                       <Button
@@ -960,6 +970,12 @@ function App() {
                 />
               ) : view === "about" ? (
                 <About onStart={() => showView("config", "study")} />
+              ) : view === "guide" ? (
+                <OperatingGuide
+                  headingRef={heading}
+                  onResume={canResume ? () => showView("app") : undefined}
+                  resumeLabel={resumeLabel}
+                />
               ) : Practice && isPractice ? (
                 <Practice
                   key={view}

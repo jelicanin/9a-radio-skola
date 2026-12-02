@@ -1,4 +1,5 @@
 export const HOME_HREF = "./";
+export const OPERATING_GUIDE_FILE = "operatorska-praksa.html";
 export const PRACTICE_PAGE_FILES = {
   callsigns: "pozivne-oznake.html",
   qcodes: "q-kodovi.html",
@@ -30,6 +31,7 @@ export function setupHref(entry) {
 }
 
 export function readRoute(pathname, search) {
+  if (pathname.endsWith(`/${OPERATING_GUIDE_FILE}`)) return { view: "guide" };
   if (pathname.endsWith("/o-projektu.html")) return { view: "about" };
   for (const [view, file] of Object.entries(PRACTICE_PAGE_FILES)) {
     if (pathname.endsWith(`/${file}`)) return { view };
@@ -51,7 +53,7 @@ export function pathForView(currentUrl, view, entry) {
   const root = new URL(".", currentUrl);
   const page = view === "config"
     ? setupHref(entry ?? "study")
-    : { about: "o-projektu.html", app: sessionHref, ...PRACTICE_PAGE_FILES }[view] ?? HOME_HREF;
+    : { about: "o-projektu.html", guide: OPERATING_GUIDE_FILE, app: sessionHref, ...PRACTICE_PAGE_FILES }[view] ?? HOME_HREF;
   const url = new URL(page, root);
   return url.pathname + url.search;
 }
