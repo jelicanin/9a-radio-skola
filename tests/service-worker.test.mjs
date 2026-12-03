@@ -2,34 +2,48 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { createServiceWorker } from "../scripts/service-worker.mjs";
+import { OPERATING_GUIDE_FILE, PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
 
-function worker({ clients = [], oldAsset = false, currentPage = false, installing = false, waiting = false } = {}) {
+const standalonePages = ["o-projektu.html", OPERATING_GUIDE_FILE, ...Object.values(PRACTICE_PAGE_FILES)];
+const scope = "https://example.test/app/";
+const scopedKey = (version, url = scope) => `radio-skola-react-v3-${encodeURIComponent(url)}:${version}`;
+const legacyKey = (version) => `radio-skola-react-v2-${version}`;
+
+function worker({ clients = [], oldAsset = false, currentPage = false, installing = false, waiting = false, busyUpdateLock = false, locksAvailable = true, extraCaches = [], bankResponses = {} } = {}) {
   const handlers = {};
   const calls = [];
-  const cacheNames = ["radio-skola-react-v2-old", "radio-skola-react-v2-new", "unrelated-cache"];
+  const cacheNames = [scopedKey("old"), scopedKey("new"), "unrelated-cache", ...extraCaches];
   const oldResponse = { body: "old asset" };
+  const oldApp = { body: "old app" };
   const caches = {
     async open(name) {
       return {
-        async addAll() {
+        async addAll(requests) {
+          assert.ok(requests.every(request => request.cache === "reload" && request.url.startsWith(scope)));
           calls.push("precache");
         },
         async match(request) {
+          const bank = bankResponses[name]?.[request.url];
+          if (bank) return bank;
+          if (name === scopedKey("old") && request.url === scope + "assets/app.js") return oldApp;
           if (
             oldAsset &&
-            name.endsWith("-old") &&
+            name === (oldAsset === "legacy" ? legacyKey("old") : scopedKey("old")) &&
             request.url.endsWith("/assets/old.js")
           )
             return oldResponse;
           if (
             currentPage &&
-            name.endsWith("-new") &&
-            ["https://example.test/app/", "https://example.test/app/o-projektu.html"].includes(request.url ?? request)
+            name === scopedKey("new") &&
+            ["", ...standalonePages].some((file) => (request.url ?? request) === `https://example.test/app/${file}`)
           )
             return oldResponse;
           return undefined;
         },
       };
+    },
+    async match(request, { cacheName }) {
+      return (await this.open(cacheName)).match(request);
     },
     async keys() {
       return cacheNames;
@@ -39,8 +53,10 @@ function worker({ clients = [], oldAsset = false, currentPage = false, installin
     },
   };
   const self = {
-    registration: { scope: "https://example.test/app/", installing: installing ? {} : null, waiting: waiting ? {} : null },
-    navigator: { locks: { request: async (_name, callback) => callback() } },
+    registration: { scope, installing: installing ? {} : null, waiting: waiting ? {} : null },
+    navigator: { locks: locksAvailable ? { request: async (_name, options, callback) =>
+      callback ? callback(busyUpdateLock ? null : {}) : options()
+    } : undefined },
     clients: {
       async matchAll() {
         return clients;
@@ -56,16 +72,17 @@ function worker({ clients = [], oldAsset = false, currentPage = false, installin
       handlers[type] = handler;
     },
   };
-  vm.runInNewContext(createServiceWorker("new", ["./", "./o-projektu.html", "./assets/app.js"]), {
+  vm.runInNewContext(createServiceWorker("new", ["./", ...standalonePages.map((page) => `./${page}`), "./assets/app.js"]), {
     self,
     caches,
     URL,
+    Request,
     Set,
     Map,
     Promise,
     fetch: async () => ({ body: "network" }),
   });
-  return { handlers, calls, oldResponse };
+  return { handlers, calls, oldResponse, oldApp };
 }
 
 async function lifecycle(handler) {
@@ -90,10 +107,92 @@ async function clientVersion(handler, id, version) {
   await promise;
 }
 
+function sendWorkerMessage(handler, type, url = scope) {
+  let response;
+  let work;
+  handler({
+    data: { type },
+    source: { id: "current", url },
+    ports: [{ postMessage(value) { response = value; } }],
+    waitUntil(value) { work = value; },
+  });
+  return Promise.resolve(work).then(() => response);
+}
+
+test("without Web Locks an update waits for another app tab to close", async () => {
+  const clients = [{ id: "study", url: scope + "?prikaz=sesija" }];
+  const { handlers, calls } = worker({ clients, locksAvailable: false });
+  assert.equal(await sendWorkerMessage(handlers.message, "ACTIVATE_UPDATE"), false);
+  assert.deepEqual(calls, []);
+  clients.pop();
+  assert.equal(await sendWorkerMessage(handlers.message, "ACTIVATE_UPDATE"), true);
+  assert.deepEqual(calls, ["skipWaiting"]);
+});
+
+test("the shared session lock prevents activation even after an in-app URL change", async () => {
+  const clients = [{ id: "study", url: scope + "?nacin=ucenje" }];
+  const { handlers, calls } = worker({ clients, busyUpdateLock: true });
+  assert.equal(await sendWorkerMessage(handlers.message, "ACTIVATE_UPDATE"), false);
+  assert.deepEqual(calls, []);
+});
+
+test("activation and build identification are scoped to the app", async () => {
+  const clients = [{ id: "preview", url: scope + "nested/?prikaz=sesija" }];
+  const { handlers, calls } = worker({ clients });
+  assert.equal(await sendWorkerMessage(handlers.message, "CACHE_WORKER_VERSION"), "new");
+  assert.equal(await sendWorkerMessage(handlers.message, "ACTIVATE_UPDATE", "https://example.test/other/"), undefined);
+  assert.equal(await sendWorkerMessage(handlers.message, "ACTIVATE_UPDATE"), true);
+  assert.deepEqual(calls, ["skipWaiting"]);
+});
+
+test("an older open page reads the app script from its own cache", async () => {
+  const { handlers, oldApp } = worker({ clients: [{ id: "old", url: scope }] });
+  await clientVersion(handlers.message, "old", "old");
+  let response;
+  handlers.fetch({
+    clientId: "old",
+    request: { method: "GET", url: scope + "assets/app.js" },
+    respondWith(value) { response = value; },
+  });
+  assert.equal(await response, oldApp);
+});
+
+test("a restarted worker serves the exact old bank named by the page without a client announcement", async () => {
+  const url = scope + "assets/questions-old.json";
+  const oldBank = { body: "old question bank" };
+  const { handlers } = worker({ bankResponses: {
+    [scopedKey("old")]: { [url]: oldBank },
+    [scopedKey("new")]: { [scope + "assets/questions-new.json"]: { body: "new question bank" } },
+  } });
+  let response;
+  handlers.fetch({
+    clientId: "old",
+    request: { method: "GET", url },
+    respondWith(value) { response = value; },
+  });
+  assert.equal(await response, oldBank);
+});
+
+test("an older unversioned build can still fetch its cached bank during the upgrade", async () => {
+  const url = scope + "data/questions.json";
+  const oldBank = { body: "legacy question bank" };
+  const { handlers } = worker({
+    extraCaches: [legacyKey("first-release")],
+    bankResponses: { [legacyKey("first-release")]: { [url]: oldBank } },
+  });
+  let response;
+  handlers.fetch({
+    clientId: "old",
+    request: { method: "GET", url },
+    respondWith(value) { response = value; },
+  });
+  assert.equal(await response, oldBank);
+});
+
 test("a current page can trigger safe cleanup once old pages are gone", async () => {
   const { handlers, calls } = worker({ clients: [{ id: "current", url: "https://example.test/app/" }] });
   await clientVersion(handlers.message, "current", "new");
-  assert.deepEqual(calls, ["delete:radio-skola-react-v2-old"]);
+  assert.deepEqual(calls, [`delete:${scopedKey("old")}`]);
 });
 
 test("a page that cannot identify its version prevents cleanup", async () => {
@@ -116,7 +215,7 @@ test("cleanup keeps the cache required by an older page until it closes", async 
   assert.deepEqual(calls, []);
   clients.pop();
   await clientVersion(handlers.message, "current", "new");
-  assert.deepEqual(calls, ["delete:radio-skola-react-v2-old"]);
+  assert.deepEqual(calls, [`delete:${scopedKey("old")}`]);
 });
 
 test("a waiting update also prevents cleanup", async () => {
@@ -145,7 +244,28 @@ test("old cached assets remain available while another page is open", async () =
 test("old application caches are removed when no pages remain", async () => {
   const { handlers, calls } = worker();
   await lifecycle(handlers.activate);
-  assert.deepEqual(calls, ["delete:radio-skola-react-v2-old", "claim"]);
+  assert.deepEqual(calls, [`delete:${scopedKey("old")}`, "claim"]);
+});
+
+test("activation removes older caches only in its own registration scope", async () => {
+  const siblingScope = "https://example.test/pregled/previous/";
+  const siblingCaches = [scopedKey("new", siblingScope), scopedKey("new", scope + "nested/")];
+  const { handlers, calls } = worker({
+    extraCaches: [...siblingCaches, legacyKey("old")],
+    clients: [{ id: "sibling", url: siblingScope }],
+  });
+  await lifecycle(handlers.activate);
+  assert.deepEqual(calls, [`delete:${scopedKey("old")}`, "claim"]);
+});
+
+test("updated workers can read exact hashed assets from legacy caches", async () => {
+  const { handlers, oldResponse } = worker({ oldAsset: "legacy", extraCaches: [legacyKey("old")] });
+  let response;
+  handlers.fetch({
+    request: { method: "GET", url: scope + "assets/old.js" },
+    respondWith(value) { response = value; },
+  });
+  assert.equal(await response, oldResponse);
 });
 
 test("a previously cached page is available without a network request", async () => {
@@ -164,7 +284,7 @@ test("a cached page opens offline with a tracking query", async () => {
   const { handlers, oldResponse } = worker({ currentPage: true });
   let response;
   handlers.fetch({
-    request: { method: "GET", mode: "navigate", url: "https://example.test/app/?utm_source=chatgpt.com" },
+    request: { method: "GET", mode: "navigate", url: "https://example.test/app/?utm_source=reference" },
     respondWith(value) { response = value; },
   });
   assert.ok(response);
@@ -181,11 +301,23 @@ test("a query on an unlisted navigation is not intercepted", () => {
   assert.equal(response, undefined);
 });
 
-test("the about page opens from cache with a query", async () => {
+for (const page of standalonePages) {
+  test(`${page} opens from cache with a query`, async () => {
+    const { handlers, oldResponse } = worker({ currentPage: true });
+    let response;
+    handlers.fetch({
+      request: { method: "GET", mode: "navigate", url: `https://example.test/app/${page}?x=1` },
+      respondWith(value) { response = value; },
+    });
+    assert.equal(await response, oldResponse);
+  });
+}
+
+test("a chapter link with a query resolves to the cached guide", async () => {
   const { handlers, oldResponse } = worker({ currentPage: true });
   let response;
   handlers.fetch({
-    request: { method: "GET", mode: "navigate", url: "https://example.test/app/o-projektu.html?x=1" },
+    request: { method: "GET", mode: "navigate", url: `https://example.test/app/${OPERATING_GUIDE_FILE}?x=1#prva-veza` },
     respondWith(value) { response = value; },
   });
   assert.equal(await response, oldResponse);
