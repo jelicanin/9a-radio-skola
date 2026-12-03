@@ -33,14 +33,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: refs/tags/${{ inputs.release_tag }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Verify release ancestry
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor HEAD "$GITHUB_SHA"; then
+            echo "The selected release tag is not reachable from the default-branch dispatch commit." >&2
+            exit 1
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26.13.0
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: Build the selected release
+        env:
+          RADIO_SCHOOL_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: npm run build
       - run: npx astryx doctor --built dist
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
