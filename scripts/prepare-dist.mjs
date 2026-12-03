@@ -3,6 +3,21 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { createServiceWorker } from "./service-worker.mjs";
 import { staticPages } from "./site-pages.mjs";
+const releaseTag = process.env.RADIO_SCHOOL_RELEASE_TAG;
+let releaseVersion;
+if (releaseTag !== undefined) {
+  if (!/^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(releaseTag)) {
+    throw new Error("Expected a stable vMAJOR.MINOR.PATCH release tag.");
+  }
+  const [manifest, lockfile] = await Promise.all(
+    ["package.json", "package-lock.json"].map(async (file) => JSON.parse(await readFile(file, "utf8"))),
+  );
+  releaseVersion = releaseTag.slice(1);
+  if ([manifest.version, lockfile.version, lockfile.packages?.[""]?.version].some(value => value !== releaseVersion)) {
+    throw new Error("Release tag, package version and package lock version must match.");
+  }
+}
+
 const output = "dist";
 const questionBank = await readFile("data/questions.json");
 const questionBankHash = createHash("sha256").update(questionBank).digest("hex");
@@ -43,10 +58,11 @@ async function files(dir) {
 const htmlPath = join(output, "index.html");
 const html = await readFile(htmlPath, "utf8");
 const bankMeta = `<meta name="app-question-bank" content="./${questionBankPath}">`;
+const releaseMeta = releaseVersion ? `<meta name="app-release-version" content="${releaseVersion}">` : "";
 const homeHtml = html
   .replace("./assets/manifest.webmanifest", "./manifest.webmanifest")
   .replace("./assets/icon.svg", "./icon.svg")
-  .replace("</head>", `${bankMeta}</head>`);
+  .replace("</head>", `${bankMeta}${releaseMeta}</head>`);
 await writeFile(htmlPath, homeHtml);
 for (const [name, createPage] of Object.entries(staticPages)) {
   await writeFile(join(output, name), createPage(homeHtml));
