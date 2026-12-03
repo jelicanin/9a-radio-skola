@@ -4,7 +4,11 @@ import { join } from "node:path";
 import { createServiceWorker } from "./service-worker.mjs";
 import { staticPages } from "./site-pages.mjs";
 const output = "dist";
-await mkdir(join(output, "data"), { recursive: true });
+const questionBank = await readFile("data/questions.json");
+const questionBankHash = createHash("sha256").update(questionBank).digest("hex");
+const questionBankPath = `assets/questions-${questionBankHash}.json`;
+await mkdir(join(output, "assets"), { recursive: true });
+await writeFile(join(output, questionBankPath), questionBank);
 await mkdir(join(output, "licenses"), { recursive: true });
 for (const name of [
   "fustat",
@@ -18,7 +22,6 @@ for (const name of [
   );
 }
 for (const file of [
-  "data/questions.json",
   "manifest.webmanifest",
   "icon.svg",
   "icon-192.png",
@@ -39,9 +42,11 @@ async function files(dir) {
 }
 const htmlPath = join(output, "index.html");
 const html = await readFile(htmlPath, "utf8");
+const bankMeta = `<meta name="app-question-bank" content="./${questionBankPath}">`;
 const homeHtml = html
   .replace("./assets/manifest.webmanifest", "./manifest.webmanifest")
-  .replace("./assets/icon.svg", "./icon.svg");
+  .replace("./assets/icon.svg", "./icon.svg")
+  .replace("</head>", `${bankMeta}</head>`);
 await writeFile(htmlPath, homeHtml);
 for (const [name, createPage] of Object.entries(staticPages)) {
   await writeFile(join(output, name), createPage(homeHtml));

@@ -34,6 +34,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Landing, About } from "./Information";
 import { OperatingGuide } from "./OperatingGuide";
 import { QuestionLesson } from "./QuestionLesson.jsx";
+import { updateMessages, usePwaUpdate } from "./pwa-update.mjs";
 import { operatingGuide } from "../data/operating-guide.mjs";
 import {
   HOME_HREF,
@@ -288,6 +289,13 @@ function App() {
     [returnToMenu, setReturnToMenu] = useState(false),
     [startError, setStartError] = useState(false),
     [questionNavigator, setQuestionNavigator] = useState(false);
+  const activeTopicRound = Object.values(topicRounds).some(round => round && round.index < round.items.length);
+  const examInProgress = session.mode === "exam" && session.page === "question" && Boolean(session.section);
+  const hasUnsavedLearning = storageError && (session.page !== "home" || Object.keys(progress).length > 0);
+  const appUpdate = usePwaUpdate({
+    automatic: view === "landing",
+    canReload: view !== "app" && !examInProgress && !activeTopicRound && !hasUnsavedLearning && !confirmAction,
+  });
   const heading = useRef(null);
   const feedbackHeading = useRef(null);
   const lastFocusKey = useRef(null);
@@ -309,7 +317,8 @@ function App() {
   useEffect(() => {
     if ((view !== "config" && view !== "app") || bank || failure) return;
     let active = true;
-    fetch("./data/questions.json")
+    const bankPath = document.querySelector('meta[name="app-question-bank"]')?.content ?? "./data/questions.json";
+    fetch(bankPath)
       .then((r) => {
         if (!r.ok) throw Error("bank");
         return r.json();
@@ -862,6 +871,24 @@ function App() {
                       onClick={() => confirmFromMenu("clear")}
                     />
                   </VStack>
+                  {appUpdate.version && (
+                    <VStack gap={2}>
+                      {appUpdate.supported && (
+                        <Button
+                          label="Provjeri ažuriranje"
+                          variant="secondary"
+                          isLoading={appUpdate.status === "checking"}
+                          onClick={appUpdate.check}
+                        />
+                      )}
+                      <Text as="p" type="supporting" color="secondary">
+                        {`Testni build ${appUpdate.version}`}
+                      </Text>
+                      <Text as="p" type="supporting" color="secondary" role="status">
+                        {updateMessages[appUpdate.status]}
+                      </Text>
+                    </VStack>
+                  )}
                 </VStack>
               </LayoutContent>
             }
@@ -1608,18 +1635,3 @@ function App() {
   );
 }
 createRoot(document.getElementById("app")).render(<App />);
-function announceCacheVersion() {
-  const version = document.querySelector('meta[name="app-cache-version"]')?.content;
-  if (version)
-    navigator.serviceWorker?.controller?.postMessage({
-      type: "CACHE_CLIENT_VERSION",
-      version,
-    });
-}
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.addEventListener("controllerchange", announceCacheVersion);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") announceCacheVersion();
-  });
-  navigator.serviceWorker.register("./sw.js").then(announceCacheVersion).catch(() => {});
-}
