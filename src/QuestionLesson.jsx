@@ -44,7 +44,7 @@ export function QuestionLesson({ lesson, figureDescription }) {
         >
           {figureDescription && (
             <VStack gap={2}>
-              <Heading level={4}>Prikazi u odgovorima</Heading>
+              <Heading level={4}>Opis slike</Heading>
               <Text as="p">{figureDescription}</Text>
             </VStack>
           )}
