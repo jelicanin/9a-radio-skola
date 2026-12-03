@@ -84,6 +84,7 @@ import {
   examSectionRemaining,
 } from "../engine.mjs";
 const PROGRESS = "9a-progress-v1", SESSION = "9a-session-v2";
+const approvedCompanionIds = new Set(__APPROVED_COMPANION_IDS__);
 const read = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -229,6 +230,7 @@ function App() {
   const isHomeStacked = useMediaQuery("(max-width: 54rem)");
   const [bank, setBank] = useState(null),
     [failure, setFailure] = useState(false);
+  const [approvedCompanions, setApprovedCompanions] = useState(null);
   const [practiceModules, setPracticeModules] = useState({});
   const [learningState, replaceLearningState] = useState(readLearningState);
   const { progress, session } = learningState;
@@ -660,8 +662,20 @@ function App() {
       )
     : [];
   const revealed = reviewing || (session.mode === "study" && session.checked),
-    selected = q ? session.answers[q.id] : null,
-    lesson = q ? reviewedLesson(q) : null;
+    selected = q ? session.answers[q.id] : null;
+  const approvedCompanionId = view === "app" && revealed && q && approvedCompanionIds.has(q.id) ? q.id : null;
+  useEffect(() => {
+    if (!approvedCompanionId || approvedCompanions) return;
+    let active = true;
+    import("virtual:approved-question-companions").then(({ default: lessons }) => {
+      if (active) setApprovedCompanions(lessons);
+    }).catch(() => {
+      if (active) setApprovedCompanions({});
+    });
+    return () => { active = false; };
+  }, [approvedCompanionId, approvedCompanions]);
+  const companion = approvedCompanionId ? approvedCompanions?.[approvedCompanionId] : undefined;
+  const lesson = companion ?? (q ? reviewedLesson(q) : null);
   const contentPending = isPractice ? practiceModule === undefined : !bank;
   const contentError = isPractice ? practiceModule === null : failure;
   const promptImage = q ? questionImage(q) : null;
@@ -1404,12 +1418,14 @@ function App() {
                         <Section variant="information-panel" padding={isNarrow ? 3 : 4}>
                           <VStack as="article" gap={3}>
                             <Heading ref={feedbackHeading} tabIndex={-1} level={3} accessibilityLevel={2}>
-                              {verdict}
+                              {verdict}{companion?.discrepancy && selected != null ? " prema ključu" : ""}
                             </Heading>
                             <Text as="p" type="supporting">
                               Odgovor prema ključu HRS-a: {q.correct.toUpperCase()}
                             </Text>
-                            {lesson && <QuestionLesson key={q.id} lesson={lesson} />}
+                            {lesson && (
+                              <QuestionLesson key={q.id} lesson={lesson} figureDescription={companion?.figureEquivalent} />
+                            )}
                           </VStack>
                         </Section>
                       </VStack>
