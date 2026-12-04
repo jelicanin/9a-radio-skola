@@ -19,7 +19,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { DetailsDisclosure } from "./DetailsDisclosure.jsx";
 import { MoreDetailsIcon } from "./MoreDetailsIcon.jsx";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import { callsignReferenceNote, callsignStatus } from "./callsign-practice.mjs";
+import { callsignStatus } from "./callsign-practice.mjs";
 import { createPracticeRound, searchPractice } from "./radio-practice.mjs";
 
 const roundLength = 5;
@@ -256,7 +256,6 @@ function PracticeReference({ topic, query, onQuery, onStartFiltered }) {
   return (
     <VStack gap={5}>
       <VStack gap={2}>
-        {callsigns && <Text as="p" color="secondary" textWrap="pretty">{callsignReferenceNote}</Text>}
         <TextInput
           label={callsigns ? "Pretraži po državi, području ili prefiksu" : "Pretraži po kodu ili značenju"}
           type="search"

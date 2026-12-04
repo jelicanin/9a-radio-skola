@@ -2,7 +2,7 @@ import { operatingGuide } from "../data/operating-guide.mjs";
 import { OPERATING_GUIDE_FILE, PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
 import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
-import { callsignReferenceNote, callsignStatus } from "../src/callsign-practice.mjs";
+import { callsignStatus } from "../src/callsign-practice.mjs";
 import { bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent } from "../src/bands-reference.mjs";
 
 const practiceTopics = { callsigns: callsignTopic, qcodes: qcodeTopic };
@@ -120,7 +120,6 @@ export function createPracticePage(homeHtml, topicId) {
     <p>${escapeHtml(description)}</p>
     <h2>Popis</h2>
     <p>Za interaktivnu vježbu uključi JavaScript.</p>
-    ${topicId === "callsigns" ? `<p>${escapeHtml(callsignReferenceNote)}</p>` : ""}
     ${topicId === "callsigns" ? `
       <table aria-label="Popis pozivnih oznaka">
         <thead><tr><th scope="col">Prefiks</th><th scope="col">Država ili područje</th></tr></thead>
