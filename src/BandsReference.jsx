@@ -143,7 +143,7 @@ function MobileBandDetails({ range, id }) {
 
 function MobileBandTable({ groups, expanded, onExpand }) {
   return (
-    <Table aria-label="Frekvencijski rasponi" density="compact" className="mobile-reference-table mobile-reference-table--bands">
+    <Table aria-label="Frekvencijski rasponi" density="compact" className="expandable-reference-table mobile-reference-table mobile-reference-table--bands">
       <colgroup><col /><col /><col /></colgroup>
       <TableHeader>
         <TableRow>
@@ -212,22 +212,21 @@ function BandTable({ groups, expanded, onExpand }) {
       />
     );
     const details = isOpen && <BandDetails id={detailsId} range={band} />;
-    const cellStyle = isOpen ? { borderBlockEndStyle: "none" } : undefined;
     return (
       <React.Fragment key={id}>
-        <TableRow>
-          <TableHeaderCell scope="row" style={cellStyle}><RangeLabel band={band} /></TableHeaderCell>
-          <TableCell style={cellStyle}>{band.bandLabel || "—"}</TableCell>
-          <TableCell style={cellStyle}><Text weight="semibold">{band.classes}</Text></TableCell>
-          <TableCell style={cellStyle}>{button}</TableCell>
+        <TableRow data-record-expanded={isOpen}>
+          <TableHeaderCell scope="row"><RangeLabel band={band} /></TableHeaderCell>
+          <TableCell>{band.bandLabel || "—"}</TableCell>
+          <TableCell><Text weight="semibold">{band.classes}</Text></TableCell>
+          <TableCell>{button}</TableCell>
         </TableRow>
-        {isOpen && <TableRow><TableCell colSpan={4}>{details}</TableCell></TableRow>}
+        {isOpen && <TableRow data-record-expanded="true"><TableCell colSpan={4} className="reference-expanded">{details}</TableCell></TableRow>}
       </React.Fragment>
     );
   });
 
   return (
-    <Table aria-label="Frekvencijski rasponi" density="balanced">
+    <Table aria-label="Frekvencijski rasponi" density="balanced" className="expandable-reference-table">
       <colgroup>
         <col />
         <col style={{ width: "calc(var(--spacing-12) * 3)" }} />

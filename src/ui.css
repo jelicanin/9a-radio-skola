@@ -62,6 +62,15 @@ figure img,
   font: inherit;
   white-space: nowrap;
 }
+.expandable-reference-table tr[data-record-expanded="true"] > :is(th, td) {
+  background-color: var(--color-background-muted);
+}
+.expandable-reference-table tr[data-record-expanded="true"] > :is(th, td):not(.reference-expanded) {
+  border-block-end-style: none;
+}
+.expandable-reference-table .reference-expanded {
+  border-block-end: var(--border-width) solid var(--color-border);
+}
 
 /* Reference tables on narrow and short touch viewports. */
 @media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 32rem) and (pointer: coarse) {
@@ -87,9 +96,6 @@ figure img,
   .mobile-reference-table--callsigns col:first-child {
     width: min(38%, calc(var(--spacing-12) * 3));
   }
-  .mobile-reference-table tr[data-record-expanded="true"] > :is(th, td) {
-    background: var(--color-background-muted);
-  }
   .mobile-reference-table--bands col:nth-child(2) {
     width: clamp(calc(var(--spacing-12) + var(--spacing-1)), 20%, calc(var(--spacing-12) * 3));
   }
@@ -99,9 +105,6 @@ figure img,
   .mobile-reference-table--bands .reference-band-summary {
     padding-block-start: 0;
     padding-block-end: var(--spacing-3);
-  }
-  .mobile-reference-table--bands tr[data-record-expanded="true"] .reference-band-summary {
-    border-block-end-style: none;
   }
   .mobile-reference-table--qcodes .reference-q-code,
   .mobile-reference-table--bands .reference-band-label,
@@ -113,12 +116,7 @@ figure img,
     padding-inline: var(--spacing-1);
   }
   .mobile-reference-table--bands .reference-band-summary,
-  .mobile-reference-table .reference-expanded,
   :is(.mobile-reference-table--qcodes, .mobile-reference-table--callsigns) tbody tr[data-record-expanded="false"] > :is(th, td) {
     border-block-end: var(--border-width) solid var(--color-border);
-  }
-  :is(.mobile-reference-table--qcodes, .mobile-reference-table--callsigns) tbody tr[data-record-expanded="true"]:has(button) > :is(th, td),
-  .mobile-reference-table--bands tr[data-record-expanded="true"] .reference-band-summary {
-    border-block-end-style: none;
   }
 }
