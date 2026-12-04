@@ -49,6 +49,20 @@ figure img,
   inset-inline-end: var(--spacing-3);
 }
 
+.mobile-reference-table--callsigns col:first-child {
+  width: calc(var(--spacing-12) * 4);
+}
+.mobile-reference-table--callsigns .callsign-prefix-cell {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: normal;
+}
+.callsign-prefix-cell .callsign-prefix-token {
+  display: inline-block;
+  font: inherit;
+  white-space: nowrap;
+}
+
 /* Reference tables on narrow and short touch viewports. */
 @media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 32rem) and (pointer: coarse) {
   .mobile-reference-table {
@@ -71,7 +85,7 @@ figure img,
     width: calc(var(--spacing-12) + var(--spacing-8)) !important;
   }
   .mobile-reference-table--callsigns col:first-child {
-    width: min(38%, calc(var(--spacing-12) * 3)) !important;
+    width: min(38%, calc(var(--spacing-12) * 3));
   }
   .mobile-reference-table tr[data-record-expanded="true"] > :is(th, td) {
     background: var(--color-background-muted);

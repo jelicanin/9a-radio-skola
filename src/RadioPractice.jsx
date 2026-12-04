@@ -19,7 +19,6 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { DetailsDisclosure } from "./DetailsDisclosure.jsx";
 import { MoreDetailsIcon } from "./MoreDetailsIcon.jsx";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { callsignReferenceNote, callsignStatus } from "./callsign-practice.mjs";
 import { createPracticeRound, searchPractice } from "./radio-practice.mjs";
 
@@ -97,11 +96,10 @@ function QCodeReferenceTable({ records }) {
 }
 
 function CallsignCatalogueTable({ records, renderPrefix, renderDetails, expandedId, onExpand }) {
-  const wrapPrefixes = useMediaQuery("(max-width: 48rem), (pointer: coarse)");
   return (
     <Table aria-label="Popis pozivnih oznaka" density="compact" className="mobile-reference-table mobile-reference-table--callsigns">
       <colgroup>
-        <col style={{ width: "calc(var(--spacing-12) + var(--spacing-11))" }} />
+        <col />
         <col />
         <col style={{ width: "calc(var(--spacing-12) + var(--spacing-3))" }} />
       </colgroup>
@@ -117,13 +115,14 @@ function CallsignCatalogueTable({ records, renderPrefix, renderDetails, expanded
           const expanded = expandedId === record.id;
           const rowCellStyle = expanded ? { borderBlockEndStyle: "none" } : undefined;
           const detailsId = `callsign-details-${record.id}`;
-          const prefix = wrapPrefixes ? record.prefix?.replace(/…$/, "") : record.prefix;
-          const prefixCellStyle = wrapPrefixes ? { ...rowCellStyle, whiteSpace: "normal", textOverflow: "clip" } : rowCellStyle;
+          const prefix = record.prefix?.replace(/…$/, "");
           const name = prefix ? `${prefix}, ${record.place}` : record.place;
           return (
             <React.Fragment key={record.id}>
               <TableRow data-record-expanded={expanded}>
-                <TableHeaderCell scope="row" style={prefixCellStyle}>{renderPrefix(record, prefix)}</TableHeaderCell>
+                <TableHeaderCell scope="row" className="callsign-prefix-cell" style={rowCellStyle}>
+                  {renderPrefix(record, prefix)}
+                </TableHeaderCell>
                 <TableCell style={rowCellStyle}>{record.place}</TableCell>
                 <TableCell style={rowCellStyle} className="reference-details-toggle">
                   <IconButton
@@ -222,15 +221,26 @@ function PracticeReference({ topic, query, onQuery, onStartFiltered }) {
       })}
     </VStack>
   );
-  const renderPrefix = (record, prefix) => (
-    <Text
-      ref={record.id === shown[firstAddedIndex]?.id ? firstAddedResult : undefined}
-      tabIndex={record.id === shown[firstAddedIndex]?.id ? -1 : undefined}
-      type="large"
-      weight="bold"
-      style={{ overflowWrap: "anywhere" }}
-    >{prefix || "—"}</Text>
-  );
+  const renderPrefix = (record, prefix) => {
+    const prefixes = (prefix || "—").split(", ");
+    return (
+      <Text
+        ref={record.id === shown[firstAddedIndex]?.id ? firstAddedResult : undefined}
+        tabIndex={record.id === shown[firstAddedIndex]?.id ? -1 : undefined}
+        type="large"
+        weight="bold"
+      >
+        {prefixes.map((value, index) => (
+          <React.Fragment key={value}>
+            {index > 0 && " "}
+            <Text as="span" className="callsign-prefix-token">
+              {value}{index < prefixes.length - 1 && ","}
+            </Text>
+          </React.Fragment>
+        ))}
+      </Text>
+    );
+  };
 
   useLayoutEffect(() => {
     if (firstAddedIndex >= 0) firstAddedResult.current?.focus();
