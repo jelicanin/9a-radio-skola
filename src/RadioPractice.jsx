@@ -38,7 +38,7 @@ function QCodeReferenceTable({ records }) {
   const [expandedCode, setExpandedCode] = useState(null);
 
   return (
-    <Table aria-label="Popis Q-kodova" density="compact" className="mobile-reference-table mobile-reference-table--qcodes">
+    <Table aria-label="Popis Q-kodova" density="compact" className="expandable-reference-table mobile-reference-table mobile-reference-table--qcodes">
       <colgroup>
         <col style={{ width: "calc(var(--spacing-12) + var(--spacing-10))" }} />
         <col />
@@ -54,16 +54,15 @@ function QCodeReferenceTable({ records }) {
       <TableBody>
         {records.map((record) => {
           const expanded = expandedCode === record.id;
-          const rowCellStyle = expanded ? { borderBlockEndStyle: "none" } : undefined;
           const detailsId = `q-code-details-${record.id}`;
           return (
             <React.Fragment key={record.id}>
               <TableRow data-record-expanded={expanded}>
-                <TableHeaderCell scope="row" style={rowCellStyle}>
+                <TableHeaderCell scope="row">
                   <Text className="reference-q-code" type="large" size="xl" weight="bold">{record.id}</Text>
                 </TableHeaderCell>
-                <TableCell style={rowCellStyle}>{record.label}</TableCell>
-                <TableCell style={rowCellStyle} className="reference-details-toggle">
+                <TableCell>{record.label}</TableCell>
+                <TableCell className="reference-details-toggle">
                   <IconButton
                     label={expanded ? `Sakrij detalje za ${record.id}` : `Prikaži detalje za ${record.id}`}
                     icon={<MoreDetailsIcon />}
@@ -97,7 +96,7 @@ function QCodeReferenceTable({ records }) {
 
 function CallsignCatalogueTable({ records, renderPrefix, renderDetails, expandedId, onExpand }) {
   return (
-    <Table aria-label="Popis pozivnih oznaka" density="compact" className="mobile-reference-table mobile-reference-table--callsigns">
+    <Table aria-label="Popis pozivnih oznaka" density="compact" className="expandable-reference-table mobile-reference-table mobile-reference-table--callsigns">
       <colgroup>
         <col />
         <col />
@@ -113,18 +112,17 @@ function CallsignCatalogueTable({ records, renderPrefix, renderDetails, expanded
       <TableBody>
         {records.map((record) => {
           const expanded = expandedId === record.id;
-          const rowCellStyle = expanded ? { borderBlockEndStyle: "none" } : undefined;
           const detailsId = `callsign-details-${record.id}`;
           const prefix = record.prefix?.replace(/…$/, "");
           const name = prefix ? `${prefix}, ${record.place}` : record.place;
           return (
             <React.Fragment key={record.id}>
               <TableRow data-record-expanded={expanded}>
-                <TableHeaderCell scope="row" className="callsign-prefix-cell" style={rowCellStyle}>
+                <TableHeaderCell scope="row" className="callsign-prefix-cell">
                   {renderPrefix(record, prefix)}
                 </TableHeaderCell>
-                <TableCell style={rowCellStyle}>{record.place}</TableCell>
-                <TableCell style={rowCellStyle} className="reference-details-toggle">
+                <TableCell>{record.place}</TableCell>
+                <TableCell className="reference-details-toggle">
                   <IconButton
                     label={expanded ? `Sakrij detalje za ${name}` : `Prikaži detalje za ${name}`}
                     icon={<MoreDetailsIcon />}
