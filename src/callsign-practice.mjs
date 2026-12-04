@@ -12,8 +12,6 @@ export const callsignStatus = {
   unverified: "Amaterski prefiks nije potvrđen",
 };
 
-export const callsignReferenceNote = "Otvori detalje za raspone i posebne slučajeve.";
-
 export function makeCallsignReference(catalogue, examExamples) {
   const territoryIdsWithRows = new Set(catalogue.rows.map(({ territoryId }) => territoryId));
   const examIds = new Map(examExamples.map(({ prefix, place, questionIds }) => [`${prefix}/${place}`, questionIds]));
