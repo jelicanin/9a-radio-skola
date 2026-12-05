@@ -16,7 +16,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import {
   Layout,
@@ -162,15 +161,6 @@ function Segments({ label, value, options, onChange }) {
     </VStack>
   );
 }
-function RadioChoices({ label, value, options, onChange }) {
-  return (
-    <RadioList label={label} value={value} onChange={onChange} width="100%">
-      {options.map(({ value, label }) => (
-        <RadioListItem key={value} value={value} label={label} />
-      ))}
-    </RadioList>
-  );
-}
 function ResultCounts({ result, showTotal = false }) {
   return (
     <Text as="p">
@@ -299,6 +289,7 @@ function App() {
   });
   const heading = useRef(null);
   const feedbackHeading = useRef(null);
+  const studyFocusSelector = useRef(null);
   const lastFocusKey = useRef(null);
   useEffect(() => {
     if (!isPractice || practiceModule !== undefined) return;
@@ -451,7 +442,6 @@ function App() {
     setConfirmAction(action);
   };
   const start = (type) => {
-    const pool = bank.questions.filter((item) => item.class === selection.cls);
     let list;
     if (type === "exam") {
       try {
@@ -473,16 +463,9 @@ function App() {
         return;
       }
     } else {
-      list = practiceQuestions(
-        pool,
-        selection.category,
-        selection.focus,
-        progress,
-        selection.topic,
-      );
-      if (selection.order === "random") list = shuffle(list);
+      if (selection.order === "random") list = shuffle(available);
       else
-        list.sort(
+        list = [...available].sort(
           (a, b) =>
             bank.categories.findIndex((c) => c.id === a.category) -
               bank.categories.findIndex((c) => c.id === b.category) ||
@@ -494,8 +477,7 @@ function App() {
                 Infinity) ||
             a.id.localeCompare(b.id),
         );
-      if (selection.count !== "all")
-        list = list.slice(0, Number(selection.count));
+      if (studyCount < list.length) list = list.slice(0, studyCount);
       if (!list.length) return;
     }
     setStartError(false);
@@ -671,6 +653,10 @@ function App() {
         selection.topic,
       )
     : [];
+  const studyLimit = Number(selection.count);
+  const studyCount = Number.isSafeInteger(studyLimit) && studyLimit > 0
+    ? Math.min(available.length, studyLimit)
+    : available.length;
   const revealed = reviewing || (session.mode === "study" && session.checked),
     selected = q ? session.answers[q.id] : null;
   const approvedCompanionId = view === "app" && revealed && q && approvedCompanionIds.has(q.id) ? q.id : null;
@@ -1106,7 +1092,7 @@ function App() {
                           hidden={selection.homeTab === "exam"}
                         >
                           <VStack gap={6}>
-                            <RadioChoices
+                            <Selector
                               label="Područje"
                               value={selection.category}
                               options={[
@@ -1116,55 +1102,46 @@ function App() {
                                 ),
                               ]}
                               onChange={(v) => updateSelection("category", v)}
+                              width="100%"
+                              size="lg"
+                              presentation="adaptive"
                             />
-                            {topics.length > 0 &&
-                              (topics.length <= 4 ? (
-                                <RadioChoices
-                                  label="Tema"
-                                  value={selection.topic}
-                                  options={[
-                                    choice("all", "Sve teme"),
-                                    ...topics.map((t) => choice(t.id, t.name)),
-                                  ]}
-                                  onChange={(v) => updateSelection("topic", v)}
-                                />
-                              ) : (
-                                <Selector
-                                  label="Tema"
-                                  value={selection.topic}
-                                  options={[
-                                    choice("all", "Sve teme"),
-                                    ...topics.map((t) => choice(t.id, t.name)),
-                                  ]}
-                                  onChange={(v) => updateSelection("topic", v)}
-                                  width="100%"
-                                />
-                              ))}
-                            <Segments
-                              label="Redoslijed za učenje"
-                              value={selection.order}
-                              options={[
-                                choice("source", "Po materijalima"),
-                                choice("random", "Nasumično"),
-                              ]}
-                              onChange={(v) => updateSelection("order", v)}
-                            />
-                            <VStack gap={2}>
-                              <RadioChoices
-                                label="Odabir pitanja"
-                                value={selection.focus}
+                            {topics.length > 0 && (
+                              <Selector
+                                label="Tema"
+                                value={selection.topic}
                                 options={[
-                                  choice("all", "Sva"),
-                                  choice("mistakes", "Netočni odgovori"),
-                                  choice("due", "Za ponavljanje"),
+                                  choice("all", "Sve teme"),
+                                  ...topics.map((t) => choice(t.id, t.name)),
                                 ]}
-                                onChange={(v) => updateSelection("focus", v)}
+                                onChange={(v) => updateSelection("topic", v)}
+                                width="100%"
+                                size="lg"
+                                presentation="adaptive"
                               />
-                              <Text as="p" type="supporting">
-                                Za ponavljanje: riješena pitanja koja je vrijeme
-                                ponovno vježbati.
-                              </Text>
-                            </VStack>
+                            )}
+                            <Selector
+                              ref={studyFocusSelector}
+                              label="Odabir pitanja"
+                              value={selection.focus}
+                              options={[
+                                choice("all", "Sva pitanja"),
+                                {
+                                  value: "mistakes",
+                                  label: "Netočni odgovori",
+                                  description: "Pitanja s netočnim posljednjim odgovorom.",
+                                },
+                                {
+                                  value: "due",
+                                  label: "Za ponavljanje",
+                                  description: "Pitanja koja je vrijeme ponovno vježbati.",
+                                },
+                              ]}
+                              onChange={(v) => updateSelection("focus", v)}
+                              width="100%"
+                              size="lg"
+                              presentation="adaptive"
+                            />
                             <Segments
                               label="Broj pitanja za učenje"
                               value={selection.count}
@@ -1176,36 +1153,48 @@ function App() {
                               ]}
                               onChange={(v) => updateSelection("count", v)}
                             />
-                            {available.length > 0 ? (
-                              <Text as="p" type="body" color="secondary">
-                                {available.length} pitanja u odabiru
-                              </Text>
-                            ) : (
-                              <VStack gap={2} role="status">
-                                <Heading level={3}>
-                                  {selection.focus === "due"
-                                    ? "Nema pitanja za ponavljanje"
-                                    : selection.focus === "mistakes"
-                                      ? "Nema pitanja s netočnim odgovorima"
-                                      : "Nema pitanja u ovom odabiru"}
-                                </Heading>
-                                <Text as="p">Promijeni odabir pitanja ili područje za nastavak.</Text>
-                              </VStack>
-                            )}
+                            <Segments
+                              label="Redoslijed za učenje"
+                              value={selection.order}
+                              options={[
+                                choice("source", "Po materijalima"),
+                                choice("random", "Nasumično"),
+                              ]}
+                              onChange={(v) => updateSelection("order", v)}
+                            />
                             <VStack gap={2}>
+                              {available.length > 0 ? (
+                                <Text id="study-count" as="p" role="status" color="secondary">
+                                  {studyCount} {studyCount === 1 ? "pitanje" : "pitanja"} u vježbi
+                                </Text>
+                              ) : (
+                                <VStack gap={2} role="status">
+                                  <Heading id="study-count" level={3}>
+                                    {selection.focus === "due"
+                                      ? "Nema pitanja za ponavljanje"
+                                      : selection.focus === "mistakes"
+                                        ? "Nema pitanja s netočnim odgovorima"
+                                        : "Nema pitanja u ovom odabiru"}
+                                  </Heading>
+                                  <Text as="p">Promijeni odabir pitanja ili područje za nastavak.</Text>
+                                </VStack>
+                              )}
                               <Button
                                 label="Uči i vježbaj"
                                 variant="primary"
                                 size="lg"
                                 width="100%"
-                                aria-describedby="study-description"
+                                aria-describedby="study-count study-description"
                                 isDisabled={available.length === 0}
                                 onClick={() => requestStart("study")}
                               />
                               {!available.length && selection.focus !== "all" && (
                                 <Button
-                                  label="Prikaži sva pitanja u području"
-                                  onClick={() => updateSelection("focus", "all")}
+                                  label="Prikaži sva pitanja"
+                                  onClick={() => {
+                                    updateSelection("focus", "all");
+                                    studyFocusSelector.current?.focus();
+                                  }}
                                 />
                               )}
                               <Text
