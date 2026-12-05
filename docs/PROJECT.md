@@ -23,7 +23,7 @@ The mock exam uses an independent deadline for each area. The active deadline su
 
 ## Data and sources
 
-The question bank is `data/questions.json`. Each question has a stable ID, class, category, choices, marked answer, and source provenance. Questions and choices may include images. Learning explanations contain source references and are shown when marked as reviewed. See [CONTENT.md](CONTENT.md) for how to report and propose corrections.
+The question bank is `data/questions.json`. Each question has a stable ID, class, category, choices, marked answer, and source provenance. Questions and choices may include images. Each question has a cited explanation and expandable details in `data/question-explanations.json`. See [CONTENT.md](CONTENT.md) for how to report and propose corrections.
 
 Long-term progress, the active session, and selection are stored locally in the browser. There is no account or cross-device synchronization. Clearing browser storage removes the saved data. After the application and its assets have been cached, the service worker supports offline use in a secure context.
 
