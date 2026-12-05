@@ -68,8 +68,11 @@ figure img,
 .expandable-reference-table tr[data-record-expanded="true"] > :is(th, td):not(.reference-expanded) {
   border-block-end-style: none;
 }
-.expandable-reference-table .reference-expanded {
+.expandable-reference-table tbody tr:not(:last-child) > .reference-expanded {
   border-block-end: var(--border-width) solid var(--color-border);
+}
+.expandable-reference-table tbody tr:last-child > :is(th, td) {
+  border-block-end-width: 0;
 }
 
 /* Reference tables on narrow and short touch viewports. */
@@ -115,8 +118,8 @@ figure img,
   .mobile-reference-table--bands :is(th, td):not(.reference-details-toggle, .reference-expanded, .reference-band-summary) {
     padding-inline: var(--spacing-1);
   }
-  .mobile-reference-table--bands .reference-band-summary,
-  :is(.mobile-reference-table--qcodes, .mobile-reference-table--callsigns) tbody tr[data-record-expanded="false"] > :is(th, td) {
+  .mobile-reference-table--bands tbody tr[data-record-expanded="false"]:not(:last-child) > .reference-band-summary,
+  :is(.mobile-reference-table--qcodes, .mobile-reference-table--callsigns) tbody tr[data-record-expanded="false"]:not(:last-child) > :is(th, td) {
     border-block-end: var(--border-width) solid var(--color-border);
   }
 }
