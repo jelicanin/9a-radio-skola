@@ -8,6 +8,8 @@
 
 - **Uči i vježbaj:** odaberi područje, temu, broj i redoslijed pitanja. Nakon odgovora vidiš točan odgovor i dostupno objašnjenje.
 - **Probni ispit:** rješavaj pitanja na vrijeme i pogledaj rezultat nakon svakog područja i na kraju ispita. Zatim možeš posebno vježbati pogreške ili preskočena pitanja.
+- **Operatorska praksa:** pripremi se za prvu radiovezu i upoznaj pravila rada na postaji.
+- **Pozivne oznake država, Q-kodovi te pojasevi i frekvencije:** pretraži priručne popise i provjeri znanje u zasebnim vježbama.
 
 ## Ispitni materijali
 

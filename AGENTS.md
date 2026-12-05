@@ -1,6 +1,13 @@
 # AGENTS.md
 
-Project-specific guidance for AI coding agents.
+## Work in this repository
+
+- Verify the active checkout and branch. Keep changes scoped, preserve approved behavior, and leave the diff visible for review in the active IDE checkout.
+- Before UI work, read [Design](docs/DESIGN.md) and follow the Astryx block below. Before changing learning or reference material, read [Content](docs/CONTENT.md). Use [Development](docs/DEVELOPMENT.md) for setup and checks and [Releasing](docs/RELEASING.md) for publication.
+- Preserve HRS question IDs, wording, choices, marked answers, and figures. Use standard Croatian in the interface and English for technical documentation, commit messages, and PRs. Keep drafts and private notes in Git-ignored `.local/`.
+- Run the checks relevant to the change. For UI changes, verify the affected flow on narrow and wide layouts and show the actual rendering for review. Keep Git and publication actions subject to separate explicit approval.
+
+The installed Astryx CLI maintains the block below. Keep project guidance outside the markers. See the [Astryx CLI guide](https://astryx.atmeta.com/docs/cli) for the documentation and upgrade workflow.
 
 <!-- ASTRYX:START -->
 Astryx v0.7.19 · 174 components

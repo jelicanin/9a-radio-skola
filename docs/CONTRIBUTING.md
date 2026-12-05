@@ -9,9 +9,9 @@ Describe what happened, what you expected, the steps to reproduce it, and the de
 ## Propose a change
 
 1. Create a focused branch from an up-to-date `main` and make one coherent change.
-2. Follow [DEVELOPMENT.md](DEVELOPMENT.md) and the repository's `AGENTS.md` guidance. Write technical comments and documentation in English; user-facing interface text and the main README are in Croatian.
+2. Follow [Development](DEVELOPMENT.md) and [repository guidance](../AGENTS.md). Use English for technical writing, commit messages, and pull requests. Use standard Croatian for the interface and main README.
 3. Keep exam questions, answer options, marked answers, images, and IDs faithful to the source. Follow [CONTENT.md](CONTENT.md) for proposed content changes.
-4. Run the relevant tests and `npm run build`. For interface changes, check the affected flows and narrow and wide layouts in the Gothic dark theme.
+4. Run the relevant [checks](DEVELOPMENT.md#checks). For interface changes, follow the [design review checklist](DESIGN.md#visual-review) before requesting review.
 5. Open a pull request describing the problem, the change, and the checks performed. Link the issue or source evidence when applicable.
 
 Keep changes focused. Do not include generated build output, dependencies, local scratch files, credentials, or unrelated personal data in a contribution.
