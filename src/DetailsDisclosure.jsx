@@ -11,6 +11,7 @@ export function DetailsDisclosure({ label, isOpen, onOpenChange, showEndDivider 
     <VStack gap={2}>
       <Divider />
       <Collapsible
+        className={isOpen ? "details-disclosure-open" : undefined}
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         trigger={

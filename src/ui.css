@@ -74,6 +74,13 @@ figure img,
 .expandable-reference-table tbody tr:last-child > :is(th, td) {
   border-block-end-width: 0;
 }
+.details-disclosure-open {
+  background-color: var(--color-background-muted);
+  border-radius: var(--radius-inner);
+}
+.astryx-section[data-variant="information-panel"] .details-disclosure-open {
+  background-color: var(--color-background-surface);
+}
 
 /* Reference tables on narrow and short touch viewports. */
 @media (max-width: 47.99rem), (max-width: 64rem) and (max-height: 32rem) and (pointer: coarse) {
