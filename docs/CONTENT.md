@@ -16,7 +16,9 @@ Question and answer images are stored in the JSON as data URLs with descriptive 
 
 Keep learning material concise and useful. Cite the specific source and reference used for each explanation. Use HRS learning materials or another reliable source when needed; distinguish an exam answer from independently sourced context. Avoid unsupported claims and explanations that merely restate the selected answer.
 
-The application displays lessons marked `supplied-source-reviewed` or `reliable-source-reviewed`. A review status records the provenance of the explanation; it does not replace review of the actual source and wording.
+The app displays embedded lessons marked `supplied-source-reviewed` or `reliable-source-reviewed`. An approved companion takes precedence when present. Its approval must match the exact reviewed record in `data/learning-companion-approvals.json`. [The build validator](../scripts/approved-companions.mjs) verifies the question, approval, and companion together. Keep drafts under `.local/` until the wording and sources are approved.
+
+Keep the core explanation short. Use optional details for formulas, worked steps, and abbreviations. Record discrepancies explicitly and preserve the original HRS answer key. For callsign, Q-code, and band reference changes, cite the authority or operating guide for the specific entry. Distinguish licence conditions from operating recommendations.
 
 ## Checks
 

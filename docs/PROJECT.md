@@ -8,6 +8,7 @@
 - In study mode, receive immediate answer feedback and a learning explanation when one is available. Practice may focus on mistakes or questions due for review.
 - In mock-exam mode, navigate between questions within the active timed section. The question navigator distinguishes answered and unanswered questions and allows answers to be changed before submission. A confirmation shows the number of unanswered questions. After submission or timeout, see the section result and optionally review incorrect answers or unanswered questions separately before continuing. At the end, see the full result. A follow-up exercise can include incorrect answers or unanswered questions, and the exam result remains accessible after practice.
 - Resume a session and its answers after refreshing the page. Progress and preferences remain on the same browser and device.
+- Read the operators' practice guide and use the callsign, Q-code, and Croatian bands and frequencies pages as searchable references and dedicated drills.
 - Open external source links in a new browser tab. Cancelling a confirmation opened from the menu returns the learner to the menu.
 - Use the Gothic dark theme on a phone, tablet, or desktop browser.
 
@@ -28,4 +29,4 @@ Long-term progress, the active session, and selection are stored locally in the 
 
 ## Technology and delivery
 
-The application uses React, Astryx with the Gothic theme, and Vite. It produces a static site that can be served under a GitHub Pages repository path. Development instructions are in [DEVELOPMENT.md](DEVELOPMENT.md); the manual release and deployment process is in [RELEASING.md](RELEASING.md).
+The application uses React, Astryx with the Gothic theme, and Vite. It produces a static site that can be served under a GitHub Pages repository path. See [Development](DEVELOPMENT.md), [Design](DESIGN.md), and [Releasing](RELEASING.md).
