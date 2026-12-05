@@ -46,6 +46,8 @@ Use the built preview for offline and update checks. Service workers require HTT
 npm test
 npm run build
 npx --no-install astryx doctor --built dist
+npx --no-install playwright install chromium --only-shell
+npm run test:browser
 ```
 
 The [CI workflow](../.github/workflows/ci.yml) runs these checks for pull requests and pushes to `main`. Use `npx --no-install astryx doctor` for source and instruction checks without rebuilding. For publication and recovery, see [Releasing](RELEASING.md).

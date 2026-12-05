@@ -24,3 +24,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx astryx doctor --built dist
+      - run: npx --no-install playwright install --with-deps chromium --only-shell
+      - run: npm run test:browser
