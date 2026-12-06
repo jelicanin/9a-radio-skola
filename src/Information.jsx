@@ -19,6 +19,7 @@ const practiceCards = {
   callsigns: { icon: "search", description: "Pretraži i vježbaj radioamaterske prefikse država i područja diljem svijeta." },
   qcodes: { icon: "microphone", description: "Pronađi značenje Q-koda i saznaj kada se koristi u radiovezi." },
   bands: { icon: "list", description: "Provjeri frekvencije, snagu i uvjete rada za razrede A i P." },
+  spelling: { icon: "microphone", description: "Nauči hrvatsko i međunarodno slovkanje pozivnih oznaka." },
 };
 
 const hrs = "https://www.hamradio.hr/kako-postati-radioamater/";
@@ -178,7 +179,7 @@ export function Landing({
       </VStack>
       <VStack as="section" aria-labelledby="home-practice" gap={4}>
         <Heading level={2} id="home-practice">Priručnici i vježbe</Heading>
-        <Grid columns={wideCatalog ? 3 : twoColumns ? 2 : 1} gap={3}>
+        <Grid columns={wideCatalog ? 4 : twoColumns ? 2 : 1} gap={3}>
           {Object.entries(PRACTICE_PAGE_FILES).map(([topicId, file]) => (
             <DestinationCard
               key={topicId}

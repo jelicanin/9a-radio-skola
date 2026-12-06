@@ -11,6 +11,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Section } from "@astryxdesign/core/Section";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
@@ -21,6 +22,7 @@ import { MoreDetailsIcon } from "./MoreDetailsIcon.jsx";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { callsignStatus } from "./callsign-practice.mjs";
 import { createPracticeRound, searchPractice } from "./radio-practice.mjs";
+import { SpellingReference } from "./SpellingReference.jsx";
 
 const roundLength = 5;
 const referencePageSize = 30;
@@ -175,6 +177,15 @@ function PracticeSources({ topic }) {
   const { sources } = topic;
   const ids = mainSourceIds[topic.id];
   const [otherOpen, setOtherOpen] = useState(false);
+  if (topic.id === "spelling") {
+    return (
+      <VStack gap={4}>
+        <Text as="p">Hrvatska vježba slijedi tablicu „9A slovkanje” iz priručnika HRS-a. U drugim tablicama možeš susresti i drukčije riječi, primjerice Split umjesto Sisak za slovo S.</Text>
+        <Text as="p">Međunarodna vježba slijedi tablicu za slova iz Dodatka 14 Radijskih propisa ITU-a.</Text>
+        <PracticeSourceList sources={Object.entries(sources)} />
+      </VStack>
+    );
+  }
   const main = ids.filter((id) => Object.hasOwn(sources, id)).map((id) => [id, sources[id]]);
   const other = Object.entries(sources).filter(([id]) => !ids.includes(id));
   return (
@@ -310,6 +321,8 @@ function PracticeReference({ topic, query, onQuery, onStartFiltered }) {
 export function RadioPractice({ topic, headingRef, onResume, resumeLabel, runningExamNote, round, onRoundChange }) {
   const [tab, setTab] = useState(round ? "drill" : "reference");
   const [direction, setDirection] = useState(topic.directions[0].id);
+  const [alphabetId, setAlphabetId] = useState(round?.alphabetId ?? topic.alphabets?.[0].id);
+  const alphabet = topic.alphabets?.find(({ id }) => id === alphabetId);
   const [query, setQuery] = useState("");
   const [pendingTargets, setPendingTargets] = useState(null);
   const focusTarget = useRef(null);
@@ -326,9 +339,25 @@ export function RadioPractice({ topic, headingRef, onResume, resumeLabel, runnin
     }
   }, [round]);
 
-  function replaceRound(items) {
-    focusRequested.current = true;
-    onRoundChange(() => ({ items, index: 0, answers: [] }));
+  function replaceRound(items, { mode = alphabetId, focus = true } = {}) {
+    focusRequested.current = focus;
+    onRoundChange(() => ({ items, index: 0, answers: [], ...(mode && { alphabetId: mode }) }));
+  }
+
+  function startSpellingRound(selectedAlphabet, focus = false) {
+    const items = createPracticeRound({ ...topic, records: selectedAlphabet.records }, direction, { count: roundLength });
+    replaceRound(items, { mode: selectedAlphabet.id, focus });
+  }
+
+  function changeTab(nextTab) {
+    setTab(nextTab);
+    if (alphabet && nextTab === "drill" && !round) startSpellingRound(alphabet);
+  }
+
+  function changeAlphabet(nextId) {
+    if (nextId === alphabetId) return;
+    setAlphabetId(nextId);
+    startSpellingRound(topic.alphabets.find(({ id }) => id === nextId));
   }
 
   function answer(choiceId) {
@@ -367,14 +396,21 @@ export function RadioPractice({ topic, headingRef, onResume, resumeLabel, runnin
           </VStack>
         )}
       </VStack>
-      <TabList role="tablist" aria-label="Prikaz teme" value={tab} onChange={setTab} layout="fill" size="lg" hasDivider>
+      <TabList role="tablist" aria-label="Prikaz teme" value={tab} onChange={changeTab} layout="fill" size="lg" hasDivider>
         <Tab id="practice-reference-tab" value="reference" label="Popis" panelId="practice-reference" />
         <Tab id="practice-drill-tab" value="drill" label="Vježba" panelId="practice-drill" />
         <Tab id="practice-sources-tab" value="sources" label="Izvori" panelId="practice-sources" />
       </TabList>
       <section role="tabpanel" id="practice-drill" aria-labelledby="practice-drill-tab" tabIndex={0} hidden={tab !== "drill"}>
+        {alphabet && tab === "drill" && (
+          <VStack paddingBlockEnd={5}>
+            <SegmentedControl label="Način slovkanja" value={alphabetId} onChange={changeAlphabet} layout="fill" size="lg">
+              {topic.alphabets.map(({ id, label }) => <SegmentedControlItem key={id} value={id} label={label} />)}
+            </SegmentedControl>
+          </VStack>
+        )}
         {!round ? (
-          <VStack gap={5}>
+          !alphabet && <VStack gap={5}>
             <VStack gap={2}>
               <Heading ref={focusTarget} tabIndex={-1} level={2}>Kratka vježba</Heading>
               <Text as="p" color="secondary">Pet pitanja bez vremenskog ograničenja. Nakon svakog odgovora vidiš objašnjenje.</Text>
@@ -468,18 +504,20 @@ export function RadioPractice({ topic, headingRef, onResume, resumeLabel, runnin
                   })))}
                 />
               )}
-              <Button label="Nova vježba" size="lg" variant={mistakes.length ? "secondary" : "primary"} onClick={reset} />
+              <Button label="Nova vježba" size="lg" variant={mistakes.length ? "secondary" : "primary"} onClick={alphabet ? () => startSpellingRound(alphabet, true) : reset} />
             </HStack>
           </VStack>
         )}
       </section>
       <section role="tabpanel" id="practice-reference" aria-labelledby="practice-reference-tab" tabIndex={0} hidden={tab !== "reference"}>
-        <PracticeReference
-          topic={topic}
-          query={query}
-          onQuery={setQuery}
-          onStartFiltered={(ids) => item ? setPendingTargets(ids) : startFiltered(ids)}
-        />
+        {alphabet ? <SpellingReference rows={topic.referenceRows} /> : (
+          <PracticeReference
+            topic={topic}
+            query={query}
+            onQuery={setQuery}
+            onStartFiltered={(ids) => item ? setPendingTargets(ids) : startFiltered(ids)}
+          />
+        )}
       </section>
       <section role="tabpanel" id="practice-sources" aria-labelledby="practice-sources-tab" tabIndex={0} hidden={tab !== "sources"}>
         {tab === "sources" && <PracticeSources topic={topic} />}

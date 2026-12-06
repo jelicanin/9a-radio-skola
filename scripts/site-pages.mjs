@@ -2,6 +2,7 @@ import { operatingGuide } from "../data/operating-guide.mjs";
 import { OPERATING_GUIDE_FILE, PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
 import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
+import { topic as spellingTopic } from "../src/spelling-topic.mjs";
 import { callsignStatus } from "../src/callsign-practice.mjs";
 import { bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent } from "../src/bands-reference.mjs";
 
@@ -92,6 +93,25 @@ export function createOperatingGuidePage(homeHtml) {
   return createStaticPage(homeHtml, title, description, content);
 }
 
+function renderSpellingReferenceContent({ title, description, referenceRows, sources }) {
+  return `<main>
+    <a href="./">Početna stranica</a>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(description)}</p>
+    <p>Za interaktivnu vježbu uključi JavaScript.</p>
+    <table aria-label="Hrvatsko i međunarodno slovkanje">
+      <thead><tr><th scope="col">Slovo</th><th scope="col" aria-label="Hrvatsko slovkanje">HR</th><th scope="col" aria-label="Međunarodno slovkanje">EN</th></tr></thead>
+      <tbody>${referenceRows.map(({ id, hr, en, details }) => `<tr>
+        <th scope="row">${escapeHtml(id)}</th><td>${escapeHtml(hr)}</td><td>${escapeHtml(en ?? "—")}${
+          details ? `<details><summary>Detalji za ${escapeHtml(id)}</summary><p>${escapeHtml(details)}</p></details>` : ""
+        }</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <h2>Izvori</h2>
+    ${sourceList(Object.values(sources).map(({ title: source, url }) => [source, url]))}
+  </main>`;
+}
+
 function callsignReferenceRow({ prefix, place, rules }, sources) {
   const details = rules.map(({ variants, status, notes, area, examPrefixes, sourceId }) => {
     const source = sources[sourceId];
@@ -111,6 +131,9 @@ function callsignReferenceRow({ prefix, place, rules }, sources) {
 export function createPracticePage(homeHtml, topicId) {
   if (topicId === "bands") {
     return createStaticPage(homeHtml, bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent());
+  }
+  if (topicId === "spelling") {
+    return createStaticPage(homeHtml, spellingTopic.title, spellingTopic.description, renderSpellingReferenceContent(spellingTopic));
   }
   const { title, description, records, sources, catalogue } = practiceTopics[topicId];
   const practiceSources = Object.values(sources);

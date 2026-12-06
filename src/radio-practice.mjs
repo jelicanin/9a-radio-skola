@@ -30,6 +30,16 @@ function sample(values, count, random) {
 }
 
 const directionRules = {
+  "letter-to-word": {
+    label: ({ label }) => label,
+    prompt: ({ id }) => `Kako slovkaš slovo ${id}?`,
+    feedback: ({ id, label }) => `${id} — ${label}`,
+  },
+  "word-to-letter": {
+    label: ({ id }) => id,
+    prompt: ({ label }) => `Koje slovo označava „${label}”?`,
+    feedback: ({ id, label }) => `${id} — ${label}`,
+  },
   "prefix-to-country": {
     prompt: (record) => {
       const { prefix } = record;
@@ -65,6 +75,7 @@ const directionRules = {
 };
 
 const qcodeForms = ["question", "statement"];
+const spellingDirections = ["letter-to-word", "word-to-letter"];
 
 function qcodeMessage({ id, statementExample }, form) {
   return form === "question" ? `${id}?` : statementExample ?? id;
@@ -94,7 +105,6 @@ export function createPracticeRound(topic, direction, { count = 5, random = Math
   if (!topic || !Number.isInteger(count) || count < 1) return [];
   const { id: topicId, records, directions } = topic;
   if (!directions.some(({ id }) => id === direction)) return [];
-  const { prompt, label } = directionRules[direction];
   const draw = (values, size) => sample(values, size, random);
   const include = targetIds && new Set(targetIds);
   const isCallsign = topicId === "callsigns";
@@ -105,7 +115,11 @@ export function createPracticeRound(topic, direction, { count = 5, random = Math
     : draw(candidates, count);
   const decodeQcode = direction === "code-to-meaning";
   const firstForm = decodeQcode && random() >= 0.5 ? 1 : 0;
+  const mixedSpelling = direction === "mixed-spelling";
+  const firstSpellingDirection = mixedSpelling && random() >= 0.5 ? 1 : 0;
   return targets.map((record, index) => {
+    const itemDirection = mixedSpelling ? spellingDirections[(firstSpellingDirection + index) % 2] : direction;
+    const { prompt, label, feedback } = directionRules[itemDirection];
     const form = decodeQcode ? qcodeForms[(firstForm + index) % qcodeForms.length] : undefined;
     const choices = isCallsign
       ? callsignChoices(records, record, prefixFirst, draw)
@@ -114,14 +128,14 @@ export function createPracticeRound(topic, direction, { count = 5, random = Math
         : draw([record, ...draw(records.filter(({ id }) => id !== record.id), 3)], 4)
           .map((choice) => ({ id: choice.id, label: label(choice) }));
     return {
-      id: `${topicId}/${direction}/${record.id}${form ? `/${form}` : ""}`,
+      id: `${topicId}/${itemDirection}/${record.id}${form ? `/${form}` : ""}`,
       prompt: prompt(record, form),
       choices,
       answerId: record.id,
       sourceId: record.sourceId,
       explanation: isCallsign
         ? `U navedenom izvoru ${record.operatingIndicator ? "dodatak pozivnoj oznaci" : "prefiks"} ${record.prefix} povezan je s područjem „${record.place}”.${record.notes ? ` ${record.notes}` : ""}`
-        : qcodeFeedback(record, form),
+        : feedback?.(record) ?? qcodeFeedback(record, form),
     };
   });
 }
