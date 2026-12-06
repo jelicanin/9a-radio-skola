@@ -66,13 +66,44 @@ figure img,
   table-layout: fixed;
   width: 100%;
 }
+.spelling-reference-table :is(col:first-child, col:last-child) {
+  width: calc(var(--spacing-12) + var(--spacing-3));
+}
+.spelling-reference-table tbody :is(th, td):not(.reference-details-toggle, .reference-expanded) {
+  vertical-align: baseline;
+}
 .spelling-reference-table .reference-details-toggle {
   padding-block: 0;
   text-align: end;
 }
 @media (min-width: 32rem) {
   .spelling-reference-table col:nth-child(2) {
-    width: calc(var(--spacing-12) * 3);
+    width: calc(var(--spacing-12) * 4 + var(--spacing-8));
+  }
+}
+@media (max-width: 31.99rem) {
+  .spelling-reference-table col:first-child {
+    width: calc(var(--spacing-12) + var(--spacing-2));
+  }
+  .spelling-reference-table col:nth-child(3) {
+    width: calc(var(--spacing-12) + var(--spacing-3));
+  }
+  .spelling-reference-table.mobile-reference-table col:last-child {
+    width: var(--spacing-11) !important;
+  }
+  .spelling-reference-table :is(th, td):not(.reference-expanded, .reference-details-toggle) {
+    padding-inline: var(--spacing-1);
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .spelling-reference-table :is(th, td):nth-child(2) {
+    padding-inline-start: 0;
+  }
+  .spelling-reference-table :is(th, td):nth-child(3) {
+    padding-inline: calc(var(--spacing-1) / 2) 0;
+  }
+  .spelling-reference-table td.spelling-reference-wrap {
+    white-space: normal;
   }
 }
 .expandable-reference-table tr[data-record-expanded="true"] > :is(th, td) {

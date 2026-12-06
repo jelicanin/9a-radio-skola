@@ -10,6 +10,18 @@ const croatian = [
   ["Z", "Zagreb"], ["Ž", "Žabno"],
 ];
 
+const croatianAlternatives = {
+  A: ["Adria"],
+  E: ["Erdut"],
+  F: ["Fužine"],
+  Lj: ["Ljubovo"],
+  M: ["Mostar"],
+  N: ["Našice"],
+  Q: ["Kvorum"],
+  S: ["Split"],
+  Ž: ["Županja", "Žrnovnica"],
+};
+
 const international = [
   ["A", "Alfa", "Piše se Alfa, s f umjesto ph."],
   ["B", "Bravo"],
@@ -33,7 +45,8 @@ export const topic = {
   ],
   referenceRows: croatian.map(([id, hr]) => {
     const entry = internationalByLetter.get(id);
-    return { id, hr, en: entry?.label, details: entry?.details };
+    const alternatives = croatianAlternatives[id];
+    return { id, hr, hrAlternatives: alternatives && `(ili ${alternatives.join(" ili\u00a0")})`, en: entry?.label, details: entry?.details };
   }),
   directions: [{ id: "mixed-spelling" }],
   sources: {
