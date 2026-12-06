@@ -101,8 +101,8 @@ function renderSpellingReferenceContent({ title, description, referenceRows, sou
     <p>Za interaktivnu vježbu uključi JavaScript.</p>
     <table aria-label="Hrvatsko i međunarodno slovkanje">
       <thead><tr><th scope="col">Slovo</th><th scope="col" aria-label="Hrvatsko slovkanje">HR</th><th scope="col" aria-label="Međunarodno slovkanje">EN</th></tr></thead>
-      <tbody>${referenceRows.map(({ id, hr, en, details }) => `<tr>
-        <th scope="row">${escapeHtml(id)}</th><td>${escapeHtml(hr)}</td><td>${escapeHtml(en ?? "—")}${
+      <tbody>${referenceRows.map(({ id, hr, hrAlternatives, en, details }) => `<tr>
+        <th scope="row">${escapeHtml(id)}</th><td>${escapeHtml(hr)}${hrAlternatives ? ` ${escapeHtml(hrAlternatives)}` : ""}</td><td>${escapeHtml(en ?? "—")}${
           details ? `<details><summary>Detalji za ${escapeHtml(id)}</summary><p>${escapeHtml(details)}</p></details>` : ""
         }</td>
       </tr>`).join("")}</tbody>

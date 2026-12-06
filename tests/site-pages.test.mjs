@@ -70,6 +70,9 @@ test("Home and the topic pages expose a reference without JavaScript", async () 
     assert.match(page, /href="\.\/"[^>]*>Početna stranica/);
     assert.match(page, /src="\.\/src\/main\.jsx"/);
     assert.match(page, /<h2>Izvori<\/h2>/);
+    if (file === "slovkanje.html") {
+      assert.match(page, /<th scope="row">E<\/th><td>Europa \(ili Erdut\)<\/td><td>Echo<\/td>/u);
+    }
     if (file === "q-kodovi.html") {
       assert.match(page, /<summary><small aria-hidden="true">\?<\/small> Detalji za QRL<\/summary>/);
       assert.match(page, /QRK 4/);

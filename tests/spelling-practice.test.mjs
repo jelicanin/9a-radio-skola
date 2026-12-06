@@ -12,6 +12,12 @@ test("spelling preserves the Croatian letter groups and the official ITU code wo
   assert.deepEqual(["A", "J", "S", "W", "X"].map((letter) => international.get(letter)),
     ["Alfa", "Juliett", "Sierra", "Whiskey", "X-ray"]);
   assert.deepEqual(topic.referenceRows.map(({ id }) => id), [...croatian.keys()]);
+  assert.deepEqual(topic.referenceRows.filter(({ hrAlternatives }) => hrAlternatives).map(({ id, hrAlternatives }) => [id, hrAlternatives]), [
+    ["A", "(ili Adria)"], ["E", "(ili Erdut)"], ["F", "(ili Fužine)"], ["Lj", "(ili Ljubovo)"],
+    ["M", "(ili Mostar)"], ["N", "(ili Našice)"], ["Q", "(ili Kvorum)"], ["S", "(ili Split)"],
+    ["Ž", "(ili Županja ili\u00a0Žrnovnica)"],
+  ]);
+  assert.ok(topic.alphabets[0].records.every(({ label }) => !label.includes("(")));
   for (const { id, hr, en } of topic.referenceRows) {
     assert.equal(hr, croatian.get(id));
     assert.equal(en, international.get(id));
