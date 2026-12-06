@@ -9,6 +9,7 @@
 - In mock-exam mode, navigate between questions within the active timed section. The question navigator distinguishes answered and unanswered questions and allows answers to be changed before submission. A confirmation shows the number of unanswered questions. After submission or timeout, see the section result and optionally review incorrect answers or unanswered questions separately before continuing. At the end, see the full result. A follow-up exercise can include incorrect answers or unanswered questions, and the exam result remains accessible after practice.
 - Resume a session and its answers after refreshing the page. Progress and preferences remain on the same browser and device.
 - Read the operators' practice guide and use the callsign, Q-code, and Croatian bands and frequencies pages as searchable references and dedicated drills.
+- Learn Croatian and international radio spelling with a reference table and short rounds that alternate between letters and code words.
 - Open external source links in a new browser tab. Cancelling a confirmation opened from the menu returns the learner to the menu.
 - Use the Gothic dark theme on a phone, tablet, or desktop browser.
 

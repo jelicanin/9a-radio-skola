@@ -83,6 +83,11 @@ import {
   examSectionRemaining,
 } from "../engine.mjs";
 const PROGRESS = "9a-progress-v1", SESSION = "9a-session-v2";
+const practiceTopicLoaders = {
+  callsigns: () => import("./callsign-topic.mjs"),
+  qcodes: () => import("./qcode-topic.mjs"),
+  spelling: () => import("./spelling-topic.mjs"),
+};
 const read = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -297,7 +302,7 @@ function App() {
       ? import("./BandsReference").then(({ BandsReference: Component }) => ({ Component }))
       : Promise.all([
         import("./RadioPractice"),
-        view === "callsigns" ? import("./callsign-topic.mjs") : import("./qcode-topic.mjs"),
+        practiceTopicLoaders[view](),
       ]).then(([{ RadioPractice: Component }, { topic }]) => ({ Component, topic }));
     request.then(
       (module) => { if (active) setPracticeModules((previous) => ({ ...previous, [view]: module })); },
