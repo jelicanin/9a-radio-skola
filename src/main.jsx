@@ -33,7 +33,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Landing, About } from "./Information";
 import { OperatingGuide } from "./OperatingGuide";
 import { QuestionLesson } from "./QuestionLesson.jsx";
-import { updateMessages, usePwaUpdate } from "./pwa-update.mjs";
+import { usePwaUpdate } from "./pwa-update.mjs";
 import { operatingGuide } from "../data/operating-guide.mjs";
 import {
   HOME_HREF,
@@ -695,7 +695,7 @@ function App() {
                         {releaseVersion ? `Verzija ${releaseVersion}` : `Testni build ${appUpdate.version}`}
                       </Text>
                       <Text as="p" type="supporting" color="secondary" role="status">
-                        {updateMessages[appUpdate.status]}
+                        {appUpdate.message}
                       </Text>
                     </VStack>
                   )}

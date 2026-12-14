@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 
 const checkInterval = 60_000;
 
-export const updateMessages = {
+const updateMessages = {
   checking: "Provjeravam ažuriranje…",
   current: "Učitana je najnovija verzija.",
-  deferred: "Ažuriranje je spremno. Učitat će se kad završi otvoreno učenje ili ispit.",
+  deferred: "Učitat će se čim to bude moguće bez prekida rada.",
   ready: "Ažuriranje je spremno.",
-  offline: "Za provjeru ažuriranja potrebna je veza s internetom.",
+  offline: "Za provjeru ažuriranja potrebna je internetska veza.",
   failed: "Ažuriranje trenutačno nije moguće provjeriti.",
 };
 
@@ -55,6 +55,7 @@ function finishInstallation(worker) {
 export function usePwaUpdate({ automatic, canReload }) {
   const version = document.querySelector('meta[name="app-cache-version"]')?.content;
   const [status, setStatus] = useState("");
+  const [pending, setPending] = useState(null);
   const updater = useRef(null);
   const permitted = useRef(null);
   permitted.current = { automatic, canReload };
@@ -76,26 +77,53 @@ export function usePwaUpdate({ automatic, canReload }) {
     let active = true;
     let manual = false;
     let checking = null;
-    let activating = null;
     let changedVersion = false;
     let reloading = false;
     let controller = serviceWorker.controller;
+    let pendingWorker;
+    let retryActivation;
 
-    function report(next) {
-      if (active) setStatus(next);
+    function showPending(worker, deferred) {
+      if (!active) return;
+      if (pendingWorker === worker) {
+        setPending(previous => previous && { ...previous, deferred });
+        return;
+      }
+      pendingWorker = worker;
+      setPending(worker ? { deferred } : null);
+      // Older workers may not reply. The generic status stays visible in that case.
+      if (worker) void askWorker(worker, "CACHE_WORKER_RELEASE").then(release => {
+        if (active && pendingWorker === worker && typeof release === "string" &&
+            /^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(release)) {
+          setPending(previous => previous && { ...previous, release });
+        }
+      });
     }
 
     function announce() {
       serviceWorker.controller?.postMessage({ type: "CACHE_CLIENT_VERSION", version });
     }
 
-    async function applyReadyUpdate() {
+    async function applyReadyUpdate(retry = true) {
       if (!active || reloading) return true;
       const waiting = registration?.waiting;
-      if (!waiting && !changedVersion) return Boolean(activating);
+      // A fresh install or a rollback can briefly leave a copy of this build waiting.
+      if (waiting && waiting !== pendingWorker) {
+        const id = await askWorker(waiting, "CACHE_WORKER_VERSION");
+        if (!active || reloading) return true;
+        if (waiting !== registration.waiting) return applyReadyUpdate(retry);
+        if (id === version && !changedVersion) {
+          showPending(null);
+          return false;
+        }
+      }
+      if (!waiting && !changedVersion) {
+        showPending(null);
+        return false;
+      }
       const { automatic: auto, canReload: safe } = permitted.current;
       if (!safe || (!auto && !manual) || document.visibilityState !== "visible") {
-        report(safe ? "ready" : "deferred");
+        showPending(waiting ?? controller, !safe);
         return true;
       }
       if (new URLSearchParams(location.search).get("prikaz") === "sesija") return true;
@@ -104,15 +132,19 @@ export function usePwaUpdate({ automatic, canReload }) {
         location.reload();
         return true;
       }
-      if (!activating) {
-        activating = askWorker(waiting, "ACTIVATE_UPDATE").then((accepted) => {
-          activating = null;
-          if (accepted === false) report("deferred");
-          else if (accepted === true) report("ready");
-          else if (manual) report("failed");
-        });
-      }
-      await activating;
+      clearTimeout(retryActivation);
+      // The controller can change before the worker replies. Keep manual intent
+      // until the new controller has been compared with the loaded document.
+      showPending(waiting, false);
+      const accepted = await askWorker(waiting, "ACTIVATE_UPDATE");
+      if (!active || registration?.waiting !== waiting) return true;
+      if (accepted === false) {
+        showPending(waiting, true);
+        // A just-released session lock can still be busy. Recheck once.
+        if (retry) retryActivation = setTimeout(() => {
+          if (registration?.waiting === waiting) void check(false, false);
+        }, 1_000);
+      } else if (accepted !== true) throw new Error("Update activation did not respond");
       return true;
     }
 
@@ -124,43 +156,52 @@ export function usePwaUpdate({ automatic, canReload }) {
       const nextVersion = await askWorker(next, "CACHE_WORKER_VERSION");
       if (!active || next !== serviceWorker.controller || typeof nextVersion !== "string") return;
       changedVersion = nextVersion !== version;
-      await applyReadyUpdate();
+      if (!changedVersion && !registration?.waiting) showPending(null);
+      else {
+        await checking;
+        if (active && next === serviceWorker.controller) void check();
+      }
     }
 
-    const registered = serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((result) => {
-      registration = result;
-      if (active) announce();
-      return result;
-    }).catch(() => null);
+    function finishCheck(result) {
+      // Keep the result of a network check separate from an already downloaded update.
+      if (!active) return;
+      if (manual) setStatus(result);
+      else setStatus(previous => previous ? result : previous);
+      if (!pendingWorker) manual = false;
+    }
 
-    function check(requested = false) {
+    function check(requested = false, retry = true) {
       if (requested) {
         manual = true;
-        report("checking");
+        setStatus("checking");
       }
       if (checking) return checking;
       checking = (async () => {
-        if (!navigator.onLine) {
-          if (manual) report("offline");
-          manual = false;
-          return;
+        // Only retain a successful registration. Concurrent checks share this attempt.
+        if (!registration) {
+          registration = navigator.onLine
+            ? await serviceWorker.register("./sw.js", { updateViaCache: "none" })
+            : await serviceWorker.getRegistration();
+          if (!active) return;
+          announce();
         }
-        const registeredWorker = await registered;
-        if (!active) return;
-        if (!registeredWorker) throw new Error("Service worker unavailable");
-        if (!registration.waiting && !changedVersion) {
+        if (navigator.onLine && !changedVersion) {
+          if (!registration) throw new Error("Service worker unavailable");
+          // A waiting release may have been withdrawn since the last check.
           if (!registration.installing) await registration.update();
           await finishInstallation(registration.installing);
         }
-        if (!await applyReadyUpdate() && manual) {
-          report("current");
-          manual = false;
-        }
+        const available = await applyReadyUpdate(retry);
+        finishCheck(!navigator.onLine ? "offline" : available ? "" : "current");
       })().catch(() => {
-        if (manual) report(navigator.onLine ? "failed" : "offline");
-        manual = false;
+        finishCheck(navigator.onLine ? "failed" : "offline");
       }).finally(() => { checking = null; });
       return checking;
+    }
+
+    function resume() {
+      if (registration?.waiting || changedVersion) void check();
     }
 
     const onVisible = () => {
@@ -168,25 +209,35 @@ export function usePwaUpdate({ automatic, canReload }) {
       void controllerChanged();
       void check();
     };
+    const onOffline = () => setStatus("offline");
+    window.addEventListener("offline", onOffline);
     serviceWorker.addEventListener("controllerchange", controllerChanged);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", onVisible);
     const timer = setInterval(onVisible, checkInterval);
-    updater.current = { check, applyReadyUpdate };
+    updater.current = { check, resume };
     onVisible();
     return () => {
       active = false;
       updater.current = null;
       clearInterval(timer);
+      clearTimeout(retryActivation);
       serviceWorker.removeEventListener("controllerchange", controllerChanged);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onVisible);
+      window.removeEventListener("offline", onOffline);
     };
   }, [supported, version]);
 
   useEffect(() => {
-    void updater.current?.applyReadyUpdate();
+    updater.current?.resume();
   }, [automatic, canReload]);
 
-  return { version, status, supported, check: () => updater.current?.check(true) };
+  const available = pending?.release ? `Dostupna je verzija ${pending.release}.` : updateMessages.ready;
+  const message = [
+    pending && available,
+    pending?.deferred && updateMessages.deferred,
+    updateMessages[status],
+  ].filter(Boolean).join(" ");
+  return { version, status, message, supported, check: () => updater.current?.check(true) };
 }
