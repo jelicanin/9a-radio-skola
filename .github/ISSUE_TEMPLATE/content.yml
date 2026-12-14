@@ -1,0 +1,34 @@
+name: Report a content discrepancy
+description: Identify a question, answer key, explanation or reference that needs review.
+body:
+  - type: dropdown
+    id: material
+    attributes:
+      label: Affected material
+      options:
+        - HRS question, figure or answer key
+        - Explanation
+        - Reference or practice activity
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Question ID or reference entry
+      description: If the ID is unknown, give the class, area and first words of the question.
+    validations:
+      required: true
+  - type: textarea
+    id: discrepancy
+    attributes:
+      label: What differs?
+      description: Describe the source marking separately from your proposed explanation or correction.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Source and location
+      description: Give the PDF and page or link to the relevant section. Omit private records and personal data.
+    validations:
+      required: true

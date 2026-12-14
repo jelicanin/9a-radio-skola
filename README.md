@@ -11,6 +11,12 @@
 - **Operatorska praksa:** pripremi se za prvu radiovezu i upoznaj pravila rada na postaji.
 - **Pozivne oznake država, Q-kodovi te pojasevi i frekvencije:** pretraži priručne popise i provjeri znanje u zasebnim vježbama.
 
+## Sigurnosna kopija napretka
+
+U izborniku otvori **Sigurnosna kopija**. Odaberi **Izvezi kopiju** i spremi JSON datoteku na uređaj. Kopija obuhvaća rezultate i raspored ponavljanja za oba razreda. Otvorena vježba, ispit i postavke ostaju na uređaju.
+
+Za uvoz odaberi datoteku i usporedi rezultate. Prije zamjene možeš izvesti postojeći napredak. Gumb **Poništi uvoz** dostupan je dok ne zatvoriš taj prikaz ili se spremljeni podaci ne promijene. Poslije se možeš vratiti na prethodne rezultate uvozom ranije spremljene kopije.
+
 ## Ispitni materijali
 
 Izvor pitanja, ponuđenih odgovora i oznaka točnih odgovora su ispitni dokumenti Hrvatskog radioamaterskog saveza (HRS). Službene obavijesti, dokumenti za prijavu i materijali za učenje dostupni su na stranici [Kako postati radioamater?](https://www.hamradio.hr/kako-postati-radioamater/).

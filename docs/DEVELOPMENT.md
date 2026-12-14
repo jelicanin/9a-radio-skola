@@ -33,7 +33,11 @@ A waiting worker can report its proposed version separately. Older workers use a
 - `src/main.jsx`: React interface and session orchestration.
 - `src/navigation.mjs`: application routes.
 - `src/RadioPractice.jsx`, `src/BandsReference.jsx`, and `src/OperatingGuide.jsx`: reference, practice, and guide views.
-- `src/exam-session.mjs`: exam follow-up and result restoration.
+- `src/BandPropagation.jsx` and `src/PropagationDiagram.jsx`: the nine-band lesson and shared illustrations. `src/band-propagation.mjs` derives licence intervals from the band reference and calculates the simplified MUF example.
+- `src/learning-session.mjs` applies study filters, starts and validates sessions, records answers and assembles results.
+- `src/exam-session.mjs` handles area navigation, submission, review and the return from follow-up practice.
+- `src/session-lock.mjs` coordinates writes across tabs.
+- `src/learning-store.mjs` reads current and legacy browser data, synchronizes changes and handles failures in memory.
 - `src/themes/radio/radioTheme.ts` and `src/ui.css`: radio theme source and app-specific styles.
 - `engine.mjs`: selection, scoring, progress, timing, image access, and lesson selection.
 - `data/`: question bank, reviewed learning material, and reference datasets.
@@ -42,15 +46,43 @@ A waiting worker can report its proposed version separately. Older workers use a
 
 Use [Design](DESIGN.md) for component and layout decisions, [Content](CONTENT.md) for material and source changes, and [Project](PROJECT.md) for behavior and exam rules.
 
+## Architecture decisions
+
+- [Save the session and progress together](adr/0001-local-learning-state.md)
+- [Keep the original exam answer key](adr/0002-exam-answer-key.md)
+- [Keep an active session on a consistent offline build](adr/0003-offline-updates.md)
+
 ## Persistence and offline behavior
 
 Progress, selection, and the active session use browser local storage scoped to the site's origin. Multiple tabs can stay open. Web Locks serialize saved session and progress writes, revision checks reject stale writes, and storage events synchronize session and progress across tabs. If a browser cannot safely save updates, learning continues in memory. A mock-exam deadline uses the device clock and continues after reload when the session is saved.
 
-The PWA can apply an update automatically on the homepage when it is safe to reload. The menu also offers **Provjeri ažuriranje**. Updates defer during active learning or a timed exam, an active topic drill, a confirmation dialog, or when reloading would lose unsaved work. The production version shown in the menu comes from the release tag. The service worker uses a separate build fingerprint and the build points to a content-versioned question bank.
+The store resolves session and progress independently, preferring the current record, then the previous combined format, then the older separate keys. An explicit empty progress object represents a reset. The next successful change saves the combined record. If a key is unreadable or an attempt has invalid counts, the app keeps the original data untouched and continues in memory. The backup screen identifies partial results when it omits damaged attempts.
+
+**Izbornik → Sigurnosna kopija** exports a local JSON file with per-question results and review schedules across both classes. An open session and preferences stay on the device. The import preview checks the format, schema version, timestamp and all question records against the loaded bank. A learner can export current results from the preview before replacing them. A confirmed restore replaces progress in one revision-checked write. The open backup panel retains one undo in memory until the next saved change or the panel closes. Undo uses the same revision check and preserves the session. For recovery after closing the panel or reloading, import the earlier exported file. A stale preview, unsupported file, or failed write leaves existing results intact. Use synthetic data for round trips and keep personal exports out of reports and fixtures.
+
+The PWA can apply an update automatically on the homepage when it is safe to reload. The menu also offers **Provjeri ažuriranje**. Updates defer during active learning or a timed exam, an active topic drill, a backup or confirmation dialog, or when reloading would lose unsaved work. The production version shown in the menu comes from the release tag. The service worker uses a separate build fingerprint and the build points to a content-versioned question bank.
+
+The worker verifies SHA-256 digests for reused files and fresh downloads, including the final HTML after build ID injection. The root and index page must serve identical bytes. To test recovery, serve a missing script, an HTML fallback with status 200 and a stale script during separate updates. Check that the previous exam still opens offline after each failure, then retry with the correct files.
 
 Use the built preview for offline and update checks. Service workers require HTTPS or a trusted loopback origin. Load the app online once before checking offline reload. External source links require a connection.
 
+The build removes insignificant whitespace from the question bank before hashing it. During installation, the service worker checks earlier cached assets from the same scope against the new build's SHA-256 digests. It fetches HTML, missing files and changed assets again. A failed installation leaves the active cache available.
+
 ## Checks
+
+For a bug fix, first run a focused test that reproduces the reported behavior. Exercise the same interface a caller uses. Choose expected results from the [exam rules](PROJECT.md#mock-exam-rules), source evidence or a worked example. Verify the same case after the fix.
+
+This focused suite covers scoring, area submission and follow-up practice.
+
+```sh
+node --test tests/engine.test.mjs tests/exam-*.test.mjs tests/learning-*.test.mjs tests/session-lock.test.mjs
+```
+
+Run `node --test tests/architecture.test.mjs` to check imports and browser access in the learning modules and React views. Run `node --test tests/service-worker.test.mjs tests/question-bank-build.test.mjs` for offline changes.
+
+### Full local checks
+
+Exercise browser behavior against a fresh build.
 
 ```sh
 npm test
@@ -60,4 +92,6 @@ npx --no-install playwright install chromium --only-shell
 npm run test:browser
 ```
 
-The [CI workflow](../.github/workflows/ci.yml) runs these checks for pull requests and pushes to `main`. Use `npx --no-install astryx doctor` for source and instruction checks without rebuilding. For publication and recovery, see [Releasing](RELEASING.md).
+The browser suite uses the last build in `dist/`. Rebuild after changing application code. To repeat the mock exam flows alone, use `npm run test:browser -- mock-exam`. These checks cover expiry, offline reload, two tabs and returning from follow-up practice.
+
+The [CI workflow](../.github/workflows/ci.yml) runs the full checks for pull requests and pushes to `main`. Use `npx --no-install astryx doctor` for source and instruction checks without rebuilding. For publication and recovery, see [Releasing](RELEASING.md).
