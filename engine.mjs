@@ -8,7 +8,7 @@ export function score(questions, answers) {
     incorrect = 0,
     unanswered = 0;
   for (const q of questions) {
-    if (!(q.id in answers)) unanswered++;
+    if (!Object.hasOwn(answers, q.id)) unanswered++;
     else if (answers[q.id] === q.correct) correct++;
     else incorrect++;
   }
@@ -109,6 +109,15 @@ export const EXAM_RULES = {
     minutes: { tech: 30, rules: 30, operation: 30 },
   },
 };
+export function shuffled(items, random = Math.random) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 export function makeExam(questions, examClass, random = Math.random) {
   const rules = EXAM_RULES[examClass];
   if (!rules) throw new Error("Unknown exam class");
@@ -125,11 +134,8 @@ export function makeExam(questions, examClass, random = Math.random) {
       new Set(eligible.map((q) => q.id)).size !== eligible.length
     )
       throw new Error(`Insufficient or duplicate questions in ${category}`);
-    for (let i = eligible.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [eligible[i], eligible[j]] = [eligible[j], eligible[i]];
-    }
-    selected.push(...eligible.slice(0, count));
+    const ordered = random === null ? eligible : shuffled(eligible, random);
+    selected.push(...ordered.slice(0, count));
   }
   return selected;
 }

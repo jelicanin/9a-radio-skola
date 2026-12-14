@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { examResult, EXAM_RULES } from '../engine.mjs';
+import { sessionResults } from '../src/learning-session.mjs';
 
 // HRS decision dated 18 December 2014, sections 5–9.
 const cases = [
@@ -20,10 +21,15 @@ for (const { cls, threshold, counts, minutes, minimum } of cases) {
     }));
     assert.equal(examResult(questions, answers, cls).passed, true);
     for (const category of Object.keys(counts)) {
+      const submitted = { mode: 'exam', page: 'section-result', cls, completedCategory: category, answers };
+      const area = sessionResults(submitted, questions).area;
+      assert.equal(area.correct, minimum[category]);
+      assert.equal(area.passed, true);
       const below = { ...answers, [`${category}-${minimum[category] - 1}`]: 'b' };
       const result = examResult(questions, below, cls);
       assert.equal(result.passed, false, category);
       assert.equal(result.sections.find(section => section.category === category).passed, false, category);
+      assert.equal(sessionResults({ ...submitted, answers: below }, questions).area.passed, false);
     }
   });
 }
