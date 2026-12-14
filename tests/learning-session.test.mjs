@@ -70,3 +70,39 @@ test("a saved exam uses its assessment answer key after the source key changes",
   assert.equal(pinned[0].correct, question.correct);
   assert.equal(pinned[1], revised[1]);
 });
+
+test("source order starts an untimed exam intro and pins the selected answer key", () => {
+  const session = learning.startSession("exam", bank, { cls: "P", examOrder: "source" });
+  assert.equal(session.page, "intro");
+  assert.equal(session.section, null);
+  assert.equal(session.ids.length, 60);
+  assert.equal(session.ids[0], "hrs-p-t1");
+  assert.equal(session.answerKey["hrs-p-t1"], "a");
+  assert.equal(learning.sessionResults(session, questions), null);
+});
+
+test("study starts with the requested number of eligible questions and preserves the source order", () => {
+  const selection = { cls: "P", category: "tech", focus: "mistakes", order: "source", count: "1" };
+  const empty = learning.studyOptions(bank, selection, {});
+  assert.equal(learning.startSession("study", bank, selection, empty), null);
+  const prepared = learning.studyOptions(bank, selection, {
+    "hrs-p-t2": { lastCorrect: false },
+    "hrs-p-t1": { lastCorrect: false },
+  });
+  const study = learning.startSession("study", bank, selection, prepared);
+  assert.deepEqual(study.ids, ["hrs-p-t1"]);
+  assert.equal(study.page, "question");
+  assert.equal(study.answerKey, undefined);
+});
+
+test("an answer can change until the deadline and counts only on submission", () => {
+  const state = { session: oldExam, progress: {} };
+  const wrong = question.answers.find((item) => item.id !== question.correct).id;
+  const changed = learning.answerQuestion(state, question, wrong, 9999);
+  assert.equal(changed.session.answers[question.id], wrong);
+  assert.deepEqual(changed.progress, {});
+  assert.strictEqual(learning.answerQuestion(changed, question, question.correct, 10000), changed);
+  const done = learning.finalizeExamSection(changed, questions, 10000);
+  assert.equal(done.progress[question.id].incorrect, 1);
+  assert.strictEqual(learning.answerQuestion(done, question, question.correct, 10001), done);
+});

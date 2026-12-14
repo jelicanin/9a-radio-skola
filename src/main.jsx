@@ -62,23 +62,20 @@ import {
   continueExam,
 } from "./exam-session.mjs";
 import {
+  answerQuestion,
   finalizeExamSection,
   pinExamKeys,
   recordSubmittedExam,
   restartSession,
+  sessionResults,
+  startSession,
+  studyOptions,
   validSavedSession,
 } from "./learning-session.mjs";
 import {
   EXAM_RULES,
   answerImage,
   questionImage,
-  makeExam,
-  practiceQuestions,
-  recordAttempt,
-  examFollowUp,
-  examResult,
-  score,
-  sectionResults,
   startExamSection,
   examSectionRemaining,
 } from "../engine.mjs";
@@ -102,14 +99,6 @@ const write = (key, value) => {
   } catch {
     return false;
   }
-};
-const shuffle = (items) => {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
 };
 const defaultSelection = {
   cls: "A",
@@ -446,58 +435,17 @@ function App() {
     setConfirmAction(action);
   };
   const start = (type) => {
-    let list;
-    if (type === "exam") {
-      try {
-        const source = [...bank.questions].sort(
-          (a, b) =>
-            (a.provenance?.questionNumber ??
-              Number(a.id.match(/\d+/)?.[0]) ??
-              Infinity) -
-              (b.provenance?.questionNumber ??
-                Number(b.id.match(/\d+/)?.[0]) ??
-                Infinity) || a.id.localeCompare(b.id),
-        );
-        list =
-          selection.examOrder === "random"
-            ? makeExam(source, selection.cls)
-            : makeExam(source, selection.cls, () => 0.999999);
-      } catch {
-        setStartError(true);
-        return;
-      }
-    } else {
-      if (selection.order === "random") list = shuffle(available);
-      else
-        list = [...available].sort(
-          (a, b) =>
-            bank.categories.findIndex((c) => c.id === a.category) -
-              bank.categories.findIndex((c) => c.id === b.category) ||
-            (a.provenance?.questionNumber ??
-              Number(a.id.match(/\d+/)?.[0]) ??
-              Infinity) -
-              (b.provenance?.questionNumber ??
-                Number(b.id.match(/\d+/)?.[0]) ??
-                Infinity) ||
-            a.id.localeCompare(b.id),
-        );
-      if (studyCount < list.length) list = list.slice(0, studyCount);
-      if (!list.length) return;
+    let nextSession;
+    try {
+      nextSession = startSession(type, bank, selection, preparedStudy);
+    } catch (error) {
+      if (type !== "exam") throw error;
+      setStartError(true);
+      return;
     }
+    if (!nextSession) return;
     setStartError(false);
-    setSession({
-      page: type === "exam" ? "intro" : "question",
-      mode: type === "exam" ? "exam" : "study",
-      cls: selection.cls,
-      ids: list.map((item) => item.id),
-      index: 0,
-      answers: {},
-      checked: false,
-      section: null,
-      ...(type === "exam" && {
-        answerKey: Object.fromEntries(list.map((item) => [item.id, item.correct])),
-      }),
-    });
+    setSession(nextSession);
     showView("app");
   };
   const practiceExamItems = (ids) => {
@@ -524,26 +472,7 @@ function App() {
     showView("config");
   };
   const answer = (id) => {
-    if (
-      !q ||
-      session.checked ||
-      (session.mode === "exam" && examSectionRemaining(session.section) === 0)
-    )
-      return;
-    const answeredAt = Date.now();
-    setLearningState((previous) => {
-      const active = previous.session;
-      if (active.page !== "question" || active.checked || active.ids[active.index] !== q.id ||
-          (active.mode === "exam" && examSectionRemaining(active.section) === 0))
-        return previous;
-      const studying = active.mode === "study";
-      return {
-        session: { ...active, answers: { ...active.answers, [q.id]: id }, checked: studying },
-        progress: studying
-          ? recordAttempt(previous.progress, q.id, id === q.correct, answeredAt)
-          : previous.progress,
-      };
-    });
+    if (q) setLearningState((previous) => answerQuestion(previous, q, id));
   };
   const next = () => {
     if (
@@ -638,29 +567,17 @@ function App() {
     if (needsStartConfirmation(session)) setConfirmAction(`start-${type}`);
     else start(type);
   };
-  const eligible =
-    bank?.questions.filter(
-      (item) =>
-        item.class === selection.cls && item.reviewStatus === "verified",
-    ) ?? [];
+  // Refresh due questions on entry or input changes, not when a menu opens.
+  const preparedStudy = useMemo(
+    () => studyOptions(bank, selection, progress),
+    [bank, selection, progress, view],
+  );
+  const { eligible, available, studyCount } = preparedStudy;
   const topics = (bank?.subcategories ?? []).filter(
     (t) =>
       t.category === selection.category &&
       eligible.some((item) => item.subcategory === t.id),
   );
-  const available = bank
-    ? practiceQuestions(
-        eligible,
-        selection.category,
-        selection.focus,
-        progress,
-        selection.topic,
-      )
-    : [];
-  const studyLimit = Number(selection.count);
-  const studyCount = Number.isSafeInteger(studyLimit) && studyLimit > 0
-    ? Math.min(available.length, studyLimit)
-    : available.length;
   const revealed = reviewing || (session.mode === "study" && session.checked),
     selected = q ? session.answers[q.id] : null;
   const needsExplanation = view === "app" && revealed && Boolean(q);
@@ -707,29 +624,8 @@ function App() {
       : session.index === questions.length - 1
         ? "Završi"
         : "Sljedeće pitanje";
-  const examSummary = validSession && session.mode === "exam" && session.page === "result"
-    ? examResult(questions, session.answers, session.cls)
-    : null;
-  const result = validSession && session.page === "result"
-    ? examSummary?.score ?? score(questions, session.answers)
-    : null;
-  const followUp =
-    result && session.mode === "exam"
-      ? examFollowUp(questions, session.answers)
-      : null;
-  const sections = result
-    ? examSummary ?? sectionResults(
-        questions,
-        session.answers,
-        bank.categories.map((c) => c.id),
-        examRules.threshold,
-      )
-    : null;
-  const completedQuestions = questions.filter((item) => item.category === session.completedCategory);
-  const completedResult = validSession && session.page === "section-result" && completedQuestions.length
-    ? score(completedQuestions, session.answers)
-    : null;
-  const completedPassed = completedResult && completedResult.correct * 100 >= examRules.threshold * completedResult.total;
+  const summary = validSession ? sessionResults(session, questions, bank.categories) : null;
+  const { score: result, area: completedResult, followUp } = summary ?? {};
   const reviewPosition = reviewingSection ? sectionReview.indexOf(session.index) : session.index;
   const reviewLength = reviewingSection ? sectionReview.length : questions.length;
   const focusFeedback = view === "app" && session.page === "question" && revealed;
@@ -1507,7 +1403,7 @@ function App() {
                     <Text type="display-1" weight="bold" hasTabularNumbers>{completedResult.percent} %</Text>
                     <ResultCounts result={completedResult} showTotal />
                     <HStack gap={3} wrap="wrap" vAlign="center">
-                      <Text weight="semibold">{completedPassed ? "Zadovoljen prag" : "Ispod praga"}</Text>
+                      <Text weight="semibold">{completedResult.passed ? "Zadovoljen prag" : "Ispod praga"}</Text>
                       <Text type="body" color="secondary">Potrebno je {examRules.threshold} %.</Text>
                     </HStack>
                     <VStack gap={3}>
@@ -1542,7 +1438,7 @@ function App() {
                     </Text>
                     <Heading ref={heading} tabIndex={-1} level={1}>
                       {session.mode === "exam"
-                        ? sections.passed
+                        ? summary.passed
                           ? "Zadovoljio si prag."
                           : "Prag nije zadovoljen."
                         : "Rezultat vježbe"}
@@ -1557,7 +1453,7 @@ function App() {
                         edge="flush"
                         hasDividers
                       >
-                        {sections.sections.filter((x) => x.total).map((x) => (
+                        {summary.sections.filter((x) => x.total).map((x) => (
                           <ListItem
                             key={x.category}
                             label={<Text>{categoryName(x.category)}</Text>}
@@ -1567,7 +1463,7 @@ function App() {
                         ))}
                       </List>
                     ) : (
-                      sections.sections.filter((x) => x.total).map((x) => (
+                      summary.sections.filter((x) => x.total).map((x) => (
                         <Text as="p" key={x.category}>
                           {categoryName(x.category)}: <strong>{x.correct}/{x.total}</strong> ({x.percent} %)
                         </Text>
