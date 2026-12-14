@@ -8,7 +8,7 @@ export function score(questions, answers) {
     incorrect = 0,
     unanswered = 0;
   for (const q of questions) {
-    if (!(q.id in answers)) unanswered++;
+    if (!Object.hasOwn(answers, q.id)) unanswered++;
     else if (answers[q.id] === q.correct) correct++;
     else incorrect++;
   }
