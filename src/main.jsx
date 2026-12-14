@@ -274,6 +274,9 @@ function App() {
     [questionNavigator, setQuestionNavigator] = useState(false);
   const activeTopicRound = Object.values(topicRounds).some(round => round && round.index < round.items.length);
   const examInProgress = session.mode === "exam" && session.page === "question" && Boolean(session.section);
+  useEffect(() => {
+    setQuestionNavigator(false);
+  }, [session.section?.category, session.section?.deadline]);
   const hasUnsavedLearning = storageError && (session.page !== "home" || Object.keys(progress).length > 0);
   const releaseVersion = document.querySelector('meta[name="app-release-version"]')?.content;
   const appUpdate = usePwaUpdate({
