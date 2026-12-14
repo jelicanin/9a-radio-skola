@@ -27,3 +27,9 @@ test("Pages checks the selected checkout against the dispatch commit before buil
     if (expected) assert.match(result.stderr, /not reachable/);
   }
 });
+
+test("Pages offers release notes only after opt-in for the selected tag", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+  assert.match(workflow, /release_notes_confirmed:\n +description: .+\n +type: boolean\n +default: false/);
+  assert.ok(workflow.includes("RADIO_SCHOOL_RELEASE_NOTES_TAG: ${{ inputs.release_notes_confirmed && inputs.release_tag || '' }}"));
+});
