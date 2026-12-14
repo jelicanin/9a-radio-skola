@@ -83,3 +83,8 @@ test("Home and the topic pages expose a reference without JavaScript", async () 
     }
   }
 });
+
+test("the static guide description belongs to its heading before the reference list", async () => {
+  const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(home, /Operatorska praksa<\/a><\/h3>\s*<p>Uvježbaj prvu radiovezu[^<]+<\/p>\s*<h2>Priručnici i vježbe/);
+});

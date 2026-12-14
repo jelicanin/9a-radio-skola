@@ -72,20 +72,16 @@ export const radioTheme = defineTheme({
   },
   components: {
     heading: {
-      "level:1": {
-        fontSize: "clamp(var(--font-size-3xl), 4vw, var(--font-size-5xl))",
-        lineHeight: "1.12",
-        letterSpacing: "-0.035em",
+      // Let the display variant select the scale independently of the semantic level.
+      base: {
+        "--text-heading-1-size": "clamp(var(--font-size-3xl), 4vw, var(--font-size-5xl))",
+        "--text-heading-1-leading": "1.12",
+        "--text-heading-2-leading": "1.25",
+        "--text-display-2-size": "var(--text-heading-1-size)",
+        "--text-display-2-leading": "var(--text-heading-1-leading)",
       },
-      "type:display-2": {
-        fontSize: "clamp(var(--font-size-3xl), 4vw, var(--font-size-5xl))",
-        lineHeight: "1.12",
-        letterSpacing: "-0.035em",
-      },
-      "level:2": {
-        fontSize: "var(--font-size-xl)",
-        lineHeight: "1.25",
-      },
+      "level:1": { letterSpacing: "-0.035em" },
+      "type:display-2": { letterSpacing: "-0.035em" },
     },
     badge: {
       base: { borderRadius: "var(--radius-full)" },
