@@ -26,7 +26,8 @@ export function recordAttempt(progress, id, isCorrect, now = Date.now()) {
   const prev = progress[id] || { correct: 0, incorrect: 0 };
   const oldStreak =
     Number.isInteger(prev.streak) && prev.streak > 0 ? prev.streak : 0;
-  const wasDue = !Number.isFinite(prev.dueAt) || now >= prev.dueAt;
+  // A mistake is due immediately, even after moving to a device with an earlier clock.
+  const wasDue = oldStreak === 0 || !Number.isFinite(prev.dueAt) || now >= prev.dueAt;
   let streak = isCorrect ? oldStreak : 0;
   let dueAt = isCorrect && !wasDue ? prev.dueAt : now;
   if (isCorrect && wasDue) {
