@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { Theme } from "@astryxdesign/core/theme";
 import { Button } from "@astryxdesign/core/Button";
@@ -43,12 +43,8 @@ import {
   pathForView,
   readRoute,
 } from "./navigation.mjs";
-import {
-  LEARNING_STATE,
-  PREVIOUS_LEARNING_STATE,
-  needsStartConfirmation,
-  updateSavedLearningState,
-} from "./session-lock.mjs";
+import { needsStartConfirmation } from "./session-lock.mjs";
+import { createLearningStore, emptySession } from "./learning-store.mjs";
 import { themes, defaultThemeSlug } from "./astryx-themes";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
@@ -79,26 +75,10 @@ import {
   startExamSection,
   examSectionRemaining,
 } from "../engine.mjs";
-const PROGRESS = "9a-progress-v1", SESSION = "9a-session-v2";
 const practiceTopicLoaders = {
   callsigns: () => import("./callsign-topic.mjs"),
   qcodes: () => import("./qcode-topic.mjs"),
   spelling: () => import("./spelling-topic.mjs"),
-};
-const read = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const write = (key, value) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
 };
 const defaultSelection = {
   cls: "A",
@@ -110,25 +90,6 @@ const defaultSelection = {
   examOrder: "random",
   count: "all",
 };
-const emptySession = {
-  page: "home",
-  mode: "study",
-  ids: [],
-  index: 0,
-  answers: {},
-  checked: false,
-  section: null,
-};
-function readLearningState() {
-  const stored = read(LEARNING_STATE, null) ?? read(PREVIOUS_LEARNING_STATE, null);
-  const savedProgress = stored?.progress ?? read(PROGRESS, {});
-  return {
-    revision: Number.isSafeInteger(stored?.revision) && stored.revision > 0 ? stored.revision : 0,
-    progress: savedProgress && typeof savedProgress === "object" && !Array.isArray(savedProgress)
-      ? savedProgress : {},
-    session: { ...emptySession, ...(stored?.session ?? read(SESSION, {})) },
-  };
-}
 const choice = (value, label) => ({
   value,
   label,
@@ -207,7 +168,6 @@ function AppHeader({ menuOpen = false, onHome, onMenu }) {
   );
 }
 function App() {
-  const persistent = typeof navigator.locks?.request === "function";
   const [topicRounds, setTopicRounds] = useState({});
   const isNarrow = useMediaQuery("(max-width: 43.75rem)");
   const isHomeStacked = useMediaQuery("(max-width: 54rem)");
@@ -216,40 +176,12 @@ function App() {
   const [explanations, setExplanations] = useState(null);
   const [explanationsFailed, setExplanationsFailed] = useState(false);
   const [practiceModules, setPracticeModules] = useState({});
-  const [learningState, replaceLearningState] = useState(readLearningState);
+  const [store] = useState(() => createLearningStore(window));
+  const { state: learningState, storageError, externalChanges } = useSyncExternalStore(
+    store.subscribe, store.snapshot,
+  );
   const { progress, session } = learningState;
-  const memoryOnly = useRef(!persistent);
-  const migrationPending = useRef(false);
-  const [storageError, setStorageError] = useState(!persistent);
-
-  const applyLearningState = (next, saved) => {
-    if (!saved) {
-      memoryOnly.current = true;
-      setStorageError(true);
-    }
-    replaceLearningState((previous) =>
-      next.revision > 0 && previous.revision === next.revision ? previous : next,
-    );
-  };
-
-  const setLearningState = (update) => {
-    if (memoryOnly.current) {
-      replaceLearningState(update);
-      return;
-    }
-    const migrating = learningState.revision === 0;
-    if (migrating && migrationPending.current) return;
-    if (migrating) migrationPending.current = true;
-    updateSavedLearningState(navigator.locks, learningState, readLearningState,
-      (next) => write(LEARNING_STATE, next), update, applyLearningState,
-    ).catch(() => {
-      memoryOnly.current = true;
-      setStorageError(true);
-      replaceLearningState((previous) => previous === learningState ? update(previous) : previous);
-    }).finally(() => {
-      if (migrating) migrationPending.current = false;
-    });
-  };
+  const setLearningState = (update) => store.update(learningState, update);
   const setSession = (update) => setLearningState((previous) => ({
     ...previous,
     session: typeof update === "function" ? update(previous.session) : update,
@@ -258,7 +190,7 @@ function App() {
   const initialRoute = readRoute(window.location.pathname, window.location.search);
   const [selection, setSelection] = useState(() => ({
     ...defaultSelection,
-    ...(persistent ? read("9a-selection-v1", {}) : {}),
+    ...store.readSelection(),
     ...(initialRoute.entry && { homeTab: initialRoute.entry === "exam" ? "exam" : "study" }),
   }));
   const [view, setView] = useState(initialRoute.view);
@@ -316,18 +248,9 @@ function App() {
     return () => { active = false; };
   }, [view, bank, failure]);
   useEffect(() => {
-    const sync = (event) => {
-      const legacyChange = [PREVIOUS_LEARNING_STATE, SESSION, PROGRESS].includes(event.key);
-      if (memoryOnly.current || (event.key !== LEARNING_STATE &&
-          (!legacyChange || read(LEARNING_STATE, null)))) return;
-      const next = readLearningState();
-      replaceLearningState((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
-      setConfirmAction(null);
-      setReturnToMenu(false);
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
+    setConfirmAction(null);
+    setReturnToMenu(false);
+  }, [externalChanges]);
   useEffect(() => {
     document.title =
       ((isPractice ? PRACTICE_PAGE_METADATA[view].title : { about: "O projektu", guide: operatingGuide.title }[view])
@@ -347,8 +270,8 @@ function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
   useEffect(() => {
-    if (persistent) write("9a-selection-v1", selection);
-  }, [selection, persistent]);
+    store.saveSelection(selection);
+  }, [selection, store]);
   useEffect(() => {
     document.documentElement.dataset.mode = "dark";
     document.documentElement.style.colorScheme = "dark";

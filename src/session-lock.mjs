@@ -9,7 +9,7 @@ export function updateSavedLearningState(locks, expected, read, write, update, a
     const current = read();
     if (current.revision !== expected.revision ||
         (!current.revision && JSON.stringify(current) !== JSON.stringify(expected))) {
-      apply(current, true);
+      apply(current, true, true);
       return;
     }
 

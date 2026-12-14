@@ -106,3 +106,61 @@ test("a navigator open in another tab stays closed when the next area starts", a
   await button(other, "Pregled pitanja (0/20)").click();
   await expect(button(other, "Završi područje")).toBeVisible();
 });
+
+test("an expired exam reopens offline on the submitted area at phone width", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const start = Date.UTC(2026, 0, 1, 12);
+  await page.clock.setFixedTime(start);
+  await page.goto("./?nacin=ispit");
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await button(page, "Pokreni probni ispit").click();
+  await button(page, "Započni područje").click();
+  await expect(page.getByRole("timer")).toHaveText("Preostalo 45:00");
+  await context.setOffline(true);
+  await page.clock.setFixedTime(start + 46 * 60_000);
+  await page.reload();
+  await expect(button(page, "Pogledaj preskočena pitanja (40)")).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("Točno 0 / 40 · Netočno 0 · Bez odgovora 40")).toBeVisible();
+});
+
+test("failed browser storage warns the learner and still lets the area finish", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Storage full", "QuotaExceededError"); };
+  });
+  await page.goto("./?nacin=ispit");
+  await button(page, "Pokreni probni ispit").click();
+  await expect(page.getByText("Napredak nije moguće spremiti na ovom uređaju.")).toBeVisible();
+  await button(page, "Započni područje").click();
+  await answers(page).first().click();
+  await expect(answers(page).first()).toHaveAttribute("aria-pressed", "true");
+  await submitArea(page);
+  await expect(button(page, "Pogledaj preskočena pitanja (39)")).toBeVisible();
+});
+
+test("a split saved exam resumes and migrates without losing earlier progress", async ({ page }) => {
+  await page.goto("./?nacin=ispit");
+  await page.getByText("P razred", { exact: true }).click();
+  await page.getByRole("tabpanel", { name: "Probni ispit" }).getByText("Po materijalima").click();
+  await button(page, "Pokreni probni ispit").click();
+  await button(page, "Započni područje").click();
+  await answers(page).first().click();
+  await expect(answers(page).first()).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(key => {
+    const { session } = JSON.parse(localStorage.getItem(key));
+    delete session.answerKey;
+    localStorage.setItem("9a-session-v2", JSON.stringify(session));
+    localStorage.setItem("9a-progress-v1", JSON.stringify({
+      "hrs-p-t1": { correct: 2, incorrect: 1 },
+    }));
+    localStorage.removeItem(key);
+  }, LEARNING_STATE);
+  await page.reload();
+  await expect(answers(page).first()).toHaveAttribute("aria-pressed", "true");
+  await submitArea(page);
+  await page.reload();
+  await expect(page.getByText("Točno 1 / 20 · Netočno 0 · Bez odgovora 19")).toBeVisible();
+  await page.goto("./?nacin=ispit");
+  await expect(page.getByRole("complementary", { name: "Napredak" })).toContainText("3 točnih · 1 netočnih");
+});
