@@ -278,10 +278,6 @@ function App() {
     store.saveSelection(selection);
   }, [selection, store]);
   useEffect(() => {
-    document.documentElement.dataset.mode = "dark";
-    document.documentElement.style.colorScheme = "dark";
-  }, []);
-  useEffect(() => {
     if (session.page !== "question" || session.mode !== "exam") return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     const wake = () => setNow(Date.now());
