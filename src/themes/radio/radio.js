@@ -233,16 +233,16 @@ export const radioTheme = {
     "heading": {
       "level:1": {
         "fontFamily": "var(--font-family-heading)",
-        "fontSize": "clamp(var(--font-size-3xl), 4vw, var(--font-size-5xl))",
+        "fontSize": "var(--text-heading-1-size)",
         "fontWeight": "var(--text-heading-1-weight)",
-        "lineHeight": "1.12",
+        "lineHeight": "var(--text-heading-1-leading)",
         "letterSpacing": "-0.035em"
       },
       "level:2": {
         "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--font-size-xl)",
+        "fontSize": "var(--text-heading-2-size)",
         "fontWeight": "var(--text-heading-2-weight)",
-        "lineHeight": "1.25"
+        "lineHeight": "var(--text-heading-2-leading)"
       },
       "level:3": {
         "fontFamily": "var(--font-family-heading)",
@@ -275,14 +275,21 @@ export const radioTheme = {
       },
       "type:display-2": {
         "fontFamily": "var(--font-family-heading)",
-        "fontSize": "clamp(var(--font-size-3xl), 4vw, var(--font-size-5xl))",
-        "lineHeight": "1.12",
+        "fontSize": "var(--text-display-2-size)",
+        "lineHeight": "var(--text-display-2-leading)",
         "letterSpacing": "-0.035em"
       },
       "type:display-3": {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-3-size)",
         "lineHeight": "var(--text-display-3-leading)"
+      },
+      "base": {
+        "--text-heading-1-size": "clamp(var(--font-size-3xl), 4vw, var(--font-size-5xl))",
+        "--text-heading-1-leading": "1.12",
+        "--text-heading-2-leading": "1.25",
+        "--text-display-2-size": "var(--text-heading-1-size)",
+        "--text-display-2-leading": "var(--text-heading-1-leading)"
       }
     },
     "text": {
