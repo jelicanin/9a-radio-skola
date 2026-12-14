@@ -10,7 +10,7 @@
 The installed Astryx CLI maintains the block below. Keep project guidance outside the markers. See the [Astryx CLI guide](https://astryx.atmeta.com/docs/cli) for the documentation and upgrade workflow.
 
 <!-- ASTRYX:START -->
-Astryx v0.7.19 · 174 components
+Astryx v0.7.23 · 178 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
 
 SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
