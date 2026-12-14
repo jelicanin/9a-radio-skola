@@ -1,8 +1,9 @@
-export function createServiceWorker(version, assets) {
+export function createServiceWorker(version, assets, assetHashes = {}, release = null) {
   return `const CACHE_PREFIX = 'radio-skola-react-v3-' + encodeURIComponent(self.registration.scope) + ':';
 const CACHE = CACHE_PREFIX + ${JSON.stringify(version)};
 const LEGACY_CACHE_PREFIX = 'radio-skola-react-v2-';
 const ASSETS = ${JSON.stringify(assets)};
+const ASSET_HASHES = ${JSON.stringify(assets.map(path => assetHashes[path] ?? null))};
 const PRECACHED = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 const BUILD_VERSION = ${JSON.stringify(version)};
 const ASSET_PREFIX = new URL('./assets/', self.registration.scope).href;
@@ -26,9 +27,41 @@ async function removeUnusedCaches() {
     await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && !required.has(key)).map(key => caches.delete(key)));
   });
 }
+async function matchesBuild(response, expected) {
+  if (!response?.ok) return false;
+  const bytes = await response.clone().arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("") === expected;
+}
+async function precache() {
+  const keys = await caches.keys();
+  const previous = keys.reverse().find(key => key.startsWith(CACHE_PREFIX) && key !== CACHE);
+  const destination = await caches.open(CACHE);
+  try {
+    // Check the whole download before writing, including reinstalls of the same version.
+    const entries = await Promise.all(ASSETS.map(async (path, index) => {
+      const request = new Request(new URL(path, self.registration.scope), {cache: "reload"});
+      const expected = ASSET_HASHES[index];
+      if (previous && expected && path !== "./" && !path.endsWith(".html")) {
+        try {
+          const cached = await caches.match(request, {cacheName: previous, ignoreVary: true});
+          if (await matchesBuild(cached, expected)) return [request, cached];
+        } catch {
+          // A damaged entry can still be recovered from the network.
+        }
+      }
+      const response = await fetch(request);
+      if (!response.ok || (expected && !await matchesBuild(response, expected)))
+        throw new Error("Offline asset integrity check failed for " + path);
+      return [request, response];
+    }));
+    await Promise.all(entries.map(([request, response]) => destination.put(request, response)));
+  } catch (error) {
+    if (!keys.includes(CACHE)) await caches.delete(CACHE);
+    throw error;
+  }
+}
 self.addEventListener('install', event => {
-  const requests = ASSETS.map(path => new Request(new URL(path, self.registration.scope), {cache: "reload"}));
-  const precache = () => caches.open(CACHE).then(cache => cache.addAll(requests));
   event.waitUntil(self.navigator.locks ? self.navigator.locks.request(CACHE_LOCK, precache) : precache());
 });
 self.addEventListener('activate', event => {
@@ -43,6 +76,10 @@ self.addEventListener('message', event => {
   if (reply && event.source?.url?.startsWith(self.registration.scope)) {
     if (type === 'CACHE_WORKER_VERSION') {
       reply.postMessage(BUILD_VERSION);
+      return;
+    }
+    if (type === 'CACHE_WORKER_RELEASE') {
+      reply.postMessage(${JSON.stringify(release)});
       return;
     }
     if (type === 'ACTIVATE_UPDATE') {

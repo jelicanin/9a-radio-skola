@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { createServiceWorker } from "./service-worker.mjs";
 import { staticPages } from "./site-pages.mjs";
 const releaseTag = process.env.RADIO_SCHOOL_RELEASE_TAG;
@@ -19,7 +19,7 @@ if (releaseTag !== undefined) {
 }
 
 const output = "dist";
-const questionBank = await readFile("data/questions.json");
+const questionBank = JSON.stringify(JSON.parse(await readFile("data/questions.json", "utf8")));
 const questionBankHash = createHash("sha256").update(questionBank).digest("hex");
 const questionBankPath = `assets/questions-${questionBankHash}.json`;
 await mkdir(join(output, "assets"), { recursive: true });
@@ -67,7 +67,7 @@ await writeFile(htmlPath, homeHtml);
 for (const [name, createPage] of Object.entries(staticPages)) {
   await writeFile(join(output, name), createPage(homeHtml));
 }
-const paths = (await files(output)).sort();
+const paths = (await files(output)).filter(path => path !== join(output, "sw.js")).sort();
 const hashes = await Promise.all(
   paths.map(async (path) =>
     createHash("sha256")
@@ -75,25 +75,26 @@ const hashes = await Promise.all(
       .digest("hex"),
   ),
 );
+const filesToCache = paths.map(path => "./" + relative(output, path).split(sep).join("/"));
+const assets = ["./", ...filesToCache];
+const assetHashes = Object.fromEntries(filesToCache.map((path, index) => [path, hashes[index]]));
+// Hash a worker with a fixed placeholder. It includes the paths and unversioned asset hashes.
 const version = createHash("sha256")
-  .update(hashes.join(""))
+  .update(createServiceWorker("", assets, assetHashes))
   .digest("hex")
   .slice(0, 16);
+// Verify the exact bytes served after injecting the build ID.
 for (const name of ["index.html", ...Object.keys(staticPages)]) {
   const path = join(output, name);
   const page = await readFile(path, "utf8");
-  await writeFile(
-    path,
-    page.replace(
-      "</head>",
-      `<meta name="app-cache-version" content="${version}"></head>`,
-    ),
+  const finalPage = page.replace(
+    "</head>",
+    `<meta name="app-cache-version" content="${version}"></head>`,
   );
+  await writeFile(path, finalPage);
+  assetHashes["./" + name] = createHash("sha256").update(finalPage).digest("hex");
 }
-const assets = [
-  "./",
-  ...paths.map((path) => "./" + path.slice(output.length + 1)),
-];
-const worker = createServiceWorker(version, assets);
+assetHashes["./"] = assetHashes["./index.html"];
+const worker = createServiceWorker(version, assets, assetHashes);
 await writeFile(join(output, "sw.js"), worker);
 console.log(`Prepared offline cache ${version} with ${assets.length} assets.`);

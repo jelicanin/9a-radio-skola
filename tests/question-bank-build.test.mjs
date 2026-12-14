@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -28,7 +28,7 @@ test("the built pages and offline worker agree on the content-addressed question
   const asset = `assets/questions-${hash}.json`;
   const index = join(cwd, "dist/index.html");
   const template = '<html><head><title>Fixture</title></head><body><main id="root"></main></body></html>';
-  await writeFile(join(cwd, "data/questions.json"), bank);
+  await writeFile(join(cwd, "data/questions.json"), JSON.stringify(JSON.parse(bank), null, 2));
   await writeFile(index, template);
   const env = { ...process.env };
   delete env.RADIO_SCHOOL_RELEASE_TAG;
@@ -43,7 +43,53 @@ test("the built pages and offline worker agree on the content-addressed question
   const worker = await readFile(join(cwd, "dist/sw.js"), "utf8");
   const precached = JSON.parse(worker.match(/^const ASSETS = (\[.*\]);$/m)[1]);
   assert.ok(precached.includes(`./${asset}`));
+  const hashes = JSON.parse(worker.match(/^const ASSET_HASHES = (\[.*\]);$/m)[1]);
+  assert.equal(hashes.length, precached.length);
+  assert.equal(hashes[precached.indexOf(`./${asset}`)], hash);
+  async function verifyPages() {
+    const dir = join(cwd, "dist");
+    const script = await readFile(join(dir, "sw.js"), "utf8");
+    const build = script.match(/^const BUILD_VERSION = "([a-f0-9]{16})";$/m)[1];
+    const assets = JSON.parse(script.match(/^const ASSETS = (\[.*\]);$/m)[1]);
+    const digests = JSON.parse(script.match(/^const ASSET_HASHES = (\[.*\]);$/m)[1]);
+    const pages = (await readdir(dir, { recursive: true })).filter(name => name.endsWith(".html"));
+    for (const path of ["./", ...pages.map(name => "./" + name.replaceAll("\\", "/"))]) {
+      assert.ok(assets.includes(path), path);
+    }
+    for (const [i, path] of assets.entries()) {
+      const file = path === "./" ? "index.html" : path;
+      const bytes = await readFile(join(dir, file));
+      assert.equal(digests[i], createHash("sha256").update(bytes).digest("hex"), path);
+      if (!file.endsWith(".html")) continue;
+      const meta = name => [...bytes.toString().matchAll(new RegExp('<meta name="' + name + '" content="([^"]*)">', "g"))]
+        .map(match => match[1]);
+      assert.deepEqual(meta("app-cache-version"), [build], path);
+    }
+    return build;
+  }
+  await verifyPages();
+  assert.equal(hashes[precached.indexOf("./icon.svg")], createHash("sha256").update("Asset fixture").digest("hex"));
   assert.ok(!precached.includes("./data/questions.json"));
+
+  await t.test("the build is reproducible and includes worker-only changes", async () => {
+    const build = join(cwd, "prepare-dist.mjs");
+    const workerSource = join(cwd, "service-worker.mjs");
+    await copyFile(prepare, build);
+    await copyFile(new URL("../scripts/service-worker.mjs", import.meta.url), workerSource);
+    await symlink(fileURLToPath(new URL("../scripts/site-pages.mjs", import.meta.url)), join(cwd, "site-pages.mjs"));
+    async function rebuild() {
+      await writeFile(index, template);
+      await run(process.execPath, [build], { cwd, env });
+      return readFile(join(cwd, "dist/sw.js"), "utf8");
+    }
+    assert.equal(await rebuild(), worker);
+    const source = await readFile(workerSource, "utf8");
+    await writeFile(workerSource, source.replace("radio-skola-update:", "radio-skola-update-next:"));
+    const changed = await rebuild();
+    const id = (script) => script.match(/const BUILD_VERSION = "([a-f0-9]{16})"/)[1];
+    assert.notEqual(id(changed), id(worker));
+    assert.equal(await rebuild(), changed);
+  });
 
   await t.test("release labels require matching stable tags and leave the question bank hash intact", async () => {
     const version = "0.1.0";
