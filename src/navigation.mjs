@@ -3,8 +3,9 @@ export const OPERATING_GUIDE_FILE = "operatorska-praksa.html";
 export const PRACTICE_PAGE_FILES = {
   callsigns: "pozivne-oznake.html",
   qcodes: "q-kodovi.html",
-  bands: "pojasevi-i-frekvencije.html",
   spelling: "slovkanje.html",
+  bands: "pojasevi-i-frekvencije.html",
+  propagation: "kako-rade-radiopojasevi.html",
 };
 export const PRACTICE_PAGE_METADATA = {
   callsigns: {
@@ -22,6 +23,10 @@ export const PRACTICE_PAGE_METADATA = {
   spelling: {
     title: "Slovkanje u radiovezi",
     description: "Kodnim riječima jasnije prenosiš slova pozivne oznake.",
+  },
+  propagation: {
+    title: "Kako rade radiopojasevi",
+    description: "Usporedi pojaseve i isprobaj kako se radijski signal širi danju, noću i preko repetitora.",
   },
 };
 const sessionHref = "./?prikaz=sesija";

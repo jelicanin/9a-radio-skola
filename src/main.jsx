@@ -77,6 +77,10 @@ import {
   startExamSection,
   examSectionRemaining,
 } from "../engine.mjs";
+const referenceLoaders = {
+  bands: () => import("./BandsReference").then(({ BandsReference: Component }) => ({ Component })),
+  propagation: () => import("./BandPropagation").then(({ BandPropagation: Component }) => ({ Component })),
+};
 const practiceTopicLoaders = {
   callsigns: () => import("./callsign-topic.mjs"),
   qcodes: () => import("./qcode-topic.mjs"),
@@ -227,12 +231,10 @@ function App() {
   useEffect(() => {
     if (!isPractice || practiceModule !== undefined) return;
     let active = true;
-    const request = view === "bands"
-      ? import("./BandsReference").then(({ BandsReference: Component }) => ({ Component }))
-      : Promise.all([
-        import("./RadioPractice"),
-        practiceTopicLoaders[view](),
-      ]).then(([{ RadioPractice: Component }, { topic }]) => ({ Component, topic }));
+    const request = referenceLoaders[view]?.() ?? Promise.all([
+      import("./RadioPractice"),
+      practiceTopicLoaders[view](),
+    ]).then(([{ RadioPractice: Component }, { topic }]) => ({ Component, topic }));
     request.then(
       (module) => { if (active) setPracticeModules((previous) => ({ ...previous, [view]: module })); },
       () => { if (active) setPracticeModules((previous) => ({ ...previous, [view]: null })); },
@@ -833,6 +835,7 @@ function App() {
                 <VStack width="100%" maxWidth="63rem" style={{ marginInline: "auto" }}>
                   <Practice
                     key={view}
+                    onPractice={followMenuLink}
                     topic={practiceModule.topic}
                     headingRef={heading}
                     onResume={canResume ? (event) => followMenuLink(event, "app") : undefined}

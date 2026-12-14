@@ -1,10 +1,11 @@
 import { operatingGuide } from "../data/operating-guide.mjs";
-import { OPERATING_GUIDE_FILE, PRACTICE_PAGE_FILES } from "../src/navigation.mjs";
+import { OPERATING_GUIDE_FILE, PRACTICE_PAGE_FILES, PRACTICE_PAGE_METADATA } from "../src/navigation.mjs";
 import { topic as callsignTopic } from "../src/callsign-topic.mjs";
 import { topic as qcodeTopic } from "../src/qcode-topic.mjs";
 import { topic as spellingTopic } from "../src/spelling-topic.mjs";
 import { callsignStatus } from "../src/callsign-practice.mjs";
 import { bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent } from "../src/bands-reference.mjs";
+import { propagationBands, propagationSources } from "../src/band-propagation.mjs";
 
 const practiceTopics = { callsigns: callsignTopic, qcodes: qcodeTopic };
 
@@ -44,9 +45,10 @@ export function createAboutPage(homeHtml) {
 }
 
 function sourceList(sources) {
-  return `<ul>${sources.map(([label, href]) =>
-    `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`,
-  ).join("")}</ul>`;
+  return `<ul>${sources.map(([label, href]) => {
+    const external = /^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+    return `<li><a${external} href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`;
+  }).join("")}</ul>`;
 }
 
 function guidePractice({ question, choices, answer }) {
@@ -129,6 +131,22 @@ function callsignReferenceRow({ prefix, place, rules }, sources) {
 }
 
 export function createPracticePage(homeHtml, topicId) {
+  if (topicId === "propagation") {
+    const { title, description } = PRACTICE_PAGE_METADATA.propagation;
+    const content = `<main>
+      <a href="./">Početna stranica</a>
+      <h1>${escapeHtml(title)}</h1>
+      <p>${escapeHtml(description)}</p>
+      <h2>Pregled pojaseva</h2>
+      <table aria-label="Pregled pojaseva">
+        <thead><tr><th scope="col">Pojas</th><th scope="col">Raspon</th><th scope="col">Valna duljina</th><th scope="col">Kada i za što</th></tr></thead>
+        <tbody>${propagationBands.map(({ label, frequency, wavelength, use }) => `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(frequency)}</td><td>${escapeHtml(wavelength)}</td><td>${escapeHtml(use)}</td></tr>`).join("")}</tbody>
+      </table>
+      <p>Za interaktivni prikaz uključi JavaScript.</p>
+      ${sourceList([["Uvjeti rada u Hrvatskoj", `./${PRACTICE_PAGE_FILES.bands}`], ...Object.values(propagationSources).map(({ title, url }) => [title, url])])}
+    </main>`;
+    return createStaticPage(homeHtml, title, description, content);
+  }
   if (topicId === "bands") {
     return createStaticPage(homeHtml, bandsReferenceTitle, bandsReferenceDescription, renderBandsReferenceContent());
   }

@@ -15,6 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { DetailsDisclosure } from "./DetailsDisclosure.jsx";
 import { MoreDetailsIcon } from "./MoreDetailsIcon.jsx";
+import { PRACTICE_PAGE_FILES, PRACTICE_PAGE_METADATA } from "./navigation.mjs";
 import {
   bandOperatingConditions, bandServiceGuide, bandUsageExamples, bandsReference,
   bandsReferenceDescription, bandsReferenceTitle, formatBandFrequency, formatBandRange,
@@ -318,7 +319,7 @@ function Conditions({ section, onChange }) {
   );
 }
 
-export function BandsReference({ headingRef, onResume, resumeLabel, runningExamNote, round, onRoundChange }) {
+export function BandsReference({ headingRef, onResume, resumeLabel, runningExamNote, round, onRoundChange, onPractice }) {
   const [hash, setHash] = useState(() => window.location.hash);
   const [tab, setTab] = useState(() => conditionsId(hash) ? "conditions" : round ? "practice" : "reference");
   const [section, setSection] = useState(() => conditionsId(hash));
@@ -363,6 +364,9 @@ export function BandsReference({ headingRef, onResume, resumeLabel, runningExamN
       <VStack gap={2}>
         <Heading ref={headingRef} tabIndex={-1} level={1}>{bandsReferenceTitle}</Heading>
         <Text as="p" type="large" color="secondary">{bandsReferenceDescription}</Text>
+        <Link href={`./${PRACTICE_PAGE_FILES.propagation}`} isStandalone onClick={(event) => onPractice(event, "propagation")}>
+          {PRACTICE_PAGE_METADATA.propagation.title}
+        </Link>
         {onResume && <Link href="./?prikaz=sesija" isStandalone onClick={onResume}>{resumeLabel}</Link>}
         {runningExamNote && <Text as="p" color="secondary">{runningExamNote}</Text>}
       </VStack>

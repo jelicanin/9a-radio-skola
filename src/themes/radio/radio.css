@@ -80,6 +80,9 @@
 }
 
 @layer astryx-theme {
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
 @scope ([data-astryx-theme="radio"]) to ([data-astryx-theme]) {
   :scope {
     --_scaled-font-size-4xs: min(calc(0.3125rem * var(--_dynamic-type-caption2, 1)), var(--_scaled-font-size-3xs));
@@ -305,6 +308,12 @@
     --duration-exit: var(--duration-fast);
     --color-result-success: #76ad59;
     --color-result-error: #ee7964;
+    --color-propagation-signal: light-dark(#087568, #69e5d3);
+    --color-propagation-loss: light-dark(#8a4708, #ffcb71);
+    --color-propagation-d: light-dark(#a75a13, #d3933a);
+    --color-propagation-e: light-dark(#236cb0, #538ac8);
+    --color-propagation-f1: light-dark(#9e4577, #b45b91);
+    --color-propagation-f2: light-dark(#6552a8, #7d68c1);
   }
 
   :scope {
