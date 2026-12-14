@@ -1,5 +1,6 @@
 import bandsReference from "../data/bands-croatia.json" with { type: "json" };
 import iaruBandUsage from "../data/band-usage-iaru.json" with { type: "json" };
+import { PRACTICE_PAGE_FILES, PRACTICE_PAGE_METADATA } from "./navigation.mjs";
 
 export { bandsReference };
 
@@ -228,6 +229,7 @@ export function renderBandsReferenceContent() {
     <a href="./">Početna stranica</a>
     <h1>${bandsReferenceTitle}</h1>
     <p>${bandsReferenceDescription}</p>
+    <p><a href="./${PRACTICE_PAGE_FILES.propagation}">${PRACTICE_PAGE_METADATA.propagation.title}</a></p>
     <p><a href="${escapeHtml(source.url)}">${escapeHtml(source.title)}</a> · ${escapeHtml(source.reference)} · objavljeno ${escapeHtml(published)}</p>
     <nav aria-label="Sadržaj pregleda"><ul>
       <li><a href="#frekvencijski-rasponi">Popis</a></li>

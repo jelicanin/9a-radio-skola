@@ -174,3 +174,91 @@ figure img,
     border-block-end: var(--border-width) solid var(--color-border);
   }
 }
+.propagation-reading {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.propagation-diagram {
+  display: block;
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+@media (min-width: 55rem) {
+  .propagation-diagram { font-size: var(--font-size-base); }
+}
+
+.propagation-table {
+  width: 100%;
+  min-inline-size: 17rem;
+  table-layout: fixed;
+}
+
+.propagation-table col:nth-child(1) { width: 16%; }
+.propagation-table col:nth-child(2) { width: 24%; }
+.propagation-table col:nth-child(3) { width: 22%; }
+
+.propagation-table thead th {
+  white-space: normal;
+  text-overflow: clip;
+}
+
+.propagation-table :is(td:nth-child(2), td:nth-child(3), th[scope="row"]) {
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.propagation-table th[scope="row"] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.propagation-band-row {
+  cursor: pointer;
+}
+
+.propagation-table .propagation-band-action {
+  padding-inline: var(--spacing-0);
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.propagation-mini {
+  display: block;
+  width: 100%;
+  max-width: 8rem;
+  min-width: 0;
+  flex: 0 1 8rem;
+}
+
+@media (max-width: 40rem) {
+  .propagation-table col:nth-child(1) { width: 16%; }
+  .propagation-table col:nth-child(2) { width: 25%; }
+  .propagation-table col:nth-child(3) { width: 29%; }
+
+  .propagation-table :is(th, td) {
+    padding-inline: var(--spacing-0-5);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family-body);
+  }
+
+  .propagation-table-example {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+  }
+
+  .propagation-mini { flex: 0 1 auto; }
+  .propagation-table-example .propagation-use {
+    font-size: var(--font-size-sm);
+    line-height: 1.35;
+  }
+}

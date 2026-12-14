@@ -222,11 +222,23 @@ export const radioTheme = {
   },
   localTokens: {
     "--color-result-success": "#76ad59",
-    "--color-result-error": "#ee7964"
+    "--color-result-error": "#ee7964",
+    "--color-propagation-signal": "light-dark(#087568, #69e5d3)",
+    "--color-propagation-loss": "light-dark(#8a4708, #ffcb71)",
+    "--color-propagation-d": "light-dark(#a75a13, #d3933a)",
+    "--color-propagation-e": "light-dark(#236cb0, #538ac8)",
+    "--color-propagation-f1": "light-dark(#9e4577, #b45b91)",
+    "--color-propagation-f2": "light-dark(#6552a8, #7d68c1)"
   },
   __localTokenOwners: {
     "--color-result-success": "radio",
-    "--color-result-error": "radio"
+    "--color-result-error": "radio",
+    "--color-propagation-signal": "radio",
+    "--color-propagation-loss": "radio",
+    "--color-propagation-d": "radio",
+    "--color-propagation-e": "radio",
+    "--color-propagation-f1": "radio",
+    "--color-propagation-f2": "radio"
   },
   __localTokenLineage: ["radio"],
   components: {
