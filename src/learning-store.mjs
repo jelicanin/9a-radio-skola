@@ -124,10 +124,35 @@ export function createLearningStore(browser) {
     }
   }
 
+  // An import must either reach storage or leave the original in-memory state intact.
+  async function restoreProgress(expected, progress) {
+    if (expected !== current.state) return "changed";
+    if (current.storageError) return "failed";
+    let result = "changed";
+    try {
+      await updateSavedLearningState(locks, expected, read, write,
+        state => current.state === expected ? { ...state, progress } : state,
+        (next, saved, external) => {
+          if (current.state !== expected) return;
+          if (!saved) {
+            result = "failed";
+            return;
+          }
+          publish(next, false, external);
+          if (!external) result = "saved";
+        },
+      );
+      return result;
+    } catch {
+      return "failed";
+    }
+  }
+
   return {
     snapshot: () => current,
     subscribe,
     update,
+    restoreProgress,
     readSelection() {
       if (current.storageError) return {};
       try {

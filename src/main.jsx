@@ -30,6 +30,7 @@ import {
 import { Selector } from "@astryxdesign/core/Selector";
 import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { ProgressBackup } from "./ProgressBackup.jsx";
 import { Landing, About } from "./Information";
 import { OperatingGuide } from "./OperatingGuide";
 import { QuestionLesson } from "./QuestionLesson.jsx";
@@ -178,7 +179,7 @@ function App() {
   const [explanationsFailed, setExplanationsFailed] = useState(false);
   const [practiceModules, setPracticeModules] = useState({});
   const [store] = useState(() => createLearningStore(window));
-  const { state: learningState, storageError, externalChanges } = useSyncExternalStore(
+  const { state: learningState, storageError, partialProgress, externalChanges } = useSyncExternalStore(
     store.subscribe, store.snapshot,
   );
   const { progress, session } = learningState;
@@ -200,6 +201,8 @@ function App() {
   const Practice = practiceModule?.Component;
   const reviewingSection = session.page === "section-review";
   const reviewing = session.page === "review" || reviewingSection;
+  const [backupOpen, setBackupOpen] = useState(false);
+  const backupTrigger = useRef(null);
   const [menu, setMenu] = useState(false), [now, setNow] = useState(Date.now());
   const [confirmAction, setConfirmAction] = useState(null),
     [returnToMenu, setReturnToMenu] = useState(false),
@@ -211,9 +214,11 @@ function App() {
     setQuestionNavigator(false);
   }, [session.section?.category, session.section?.deadline]);
   const hasUnsavedLearning = storageError && (session.page !== "home" || Object.keys(progress).length > 0);
+  const showingBackup = menu && backupOpen;
+  const needsBank = view === "config" || view === "app" || showingBackup;
   const appUpdate = usePwaUpdate({
     automatic: view === "landing",
-    canReload: view !== "app" && !examInProgress && !activeTopicRound && !hasUnsavedLearning && !confirmAction,
+    canReload: !showingBackup && view !== "app" && !examInProgress && !activeTopicRound && !hasUnsavedLearning && !confirmAction,
   });
   const heading = useRef(null);
   const feedbackHeading = useRef(null);
@@ -235,7 +240,7 @@ function App() {
     return () => { active = false; };
   }, [isPractice, practiceModule, view]);
   useEffect(() => {
-    if ((view !== "config" && view !== "app") || bank || failure) return;
+    if (!needsBank || bank || failure) return;
     let active = true;
     const bankPath = document.querySelector('meta[name="app-question-bank"]')?.content ?? "./data/questions.json";
     fetch(bankPath)
@@ -246,7 +251,7 @@ function App() {
       .then((data) => { if (active) setBank(data); })
       .catch(() => { if (active) setFailure(true); });
     return () => { active = false; };
-  }, [view, bank, failure]);
+  }, [needsBank, bank, failure]);
   useEffect(() => {
     setConfirmAction(null);
     setReturnToMenu(false);
@@ -604,7 +609,7 @@ function App() {
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="dark">
       <Section variant="app-shell" padding={0} minHeight="100dvh">
-        <AppHeader menuOpen={menu} onHome={() => showView("landing")} onMenu={() => setMenu(true)} />
+        <AppHeader menuOpen={menu} onHome={() => showView("landing")} onMenu={() => { setBackupOpen(false); setMenu(true); }} />
         <Dialog
           isOpen={menu}
           onOpenChange={setMenu}
@@ -615,84 +620,96 @@ function App() {
             contentWidth="45rem"
             header={
               <DialogHeader
-                title="Izbornik"
+                title={backupOpen ? "Sigurnosna kopija" : "Izbornik"}
                 hasDivider={false}
                 endContent={
                   <Button
-                    label="Zatvori"
+                    label={backupOpen ? "Natrag" : "Zatvori"}
                     variant="secondary"
-                    onClick={() => setMenu(false)}
+                    onClick={() => {
+                      if (!backupOpen) return setMenu(false);
+                      setBackupOpen(false);
+                      requestAnimationFrame(() => backupTrigger.current?.focus());
+                    }}
                   />
                 }
               />
             }
             content={
               <LayoutContent label="Postavke i radnje" padding={4}>
-                <VStack gap={10}>
-                  <VStack gap={2}>
-                    <Heading level={2}>9A Radio škola</Heading>
-                    <Link href={HOME_HREF} isStandalone onClick={(event) => followMenuLink(event, "landing")}>
-                      Početna stranica
-                    </Link>
-                    <Link href="./o-projektu.html" isStandalone onClick={(event) => followMenuLink(event, "about")}>
-                      O projektu
-                    </Link>
-                    <Link href={`./${OPERATING_GUIDE_FILE}`} isStandalone onClick={(event) => followMenuLink(event, "guide")}>
-                      {operatingGuide.title}
-                    </Link>
-                    {session.page !== "home" && (
-                      <Button
-                        label={resumeLabel}
-                        onClick={() => showView("app")}
-                      />
-                    )}
-                    <Button label="Postavke vježbe i ispita" onClick={() => showView("config")} />
-                  </VStack>
-                  {validSession && session.page !== "home" && (
-                    <VStack gap={4}>
-                      <Heading level={2}>
-                        {session.mode === "exam" ? "Trenutačni probni ispit" : "Trenutačna vježba"}
-                      </Heading>
-                      {session.mode === "study" && (
+                {showingBackup && failure && <Banner status="error" title="Nije moguće učitati pitanja za provjeru kopije." />}
+                {showingBackup && !failure && !bank && <Text as="p" role="status">Učitavam pitanja…</Text>}
+                {showingBackup && bank && (
+                  <ProgressBackup state={learningState} questions={byId} storageError={storageError}
+                    partialProgress={partialProgress} restore={store.restoreProgress} />
+                )}
+                {!showingBackup && (
+                  <VStack gap={10}>
+                    <VStack gap={2}>
+                      <Heading level={2}>9A Radio škola</Heading>
+                      <Link href={HOME_HREF} isStandalone onClick={(event) => followMenuLink(event, "landing")}>
+                        Početna stranica
+                      </Link>
+                      <Link href="./o-projektu.html" isStandalone onClick={(event) => followMenuLink(event, "about")}>
+                        O projektu
+                      </Link>
+                      <Link href={`./${OPERATING_GUIDE_FILE}`} isStandalone onClick={(event) => followMenuLink(event, "guide")}>
+                        {operatingGuide.title}
+                      </Link>
+                      {session.page !== "home" && (
                         <Button
-                          label="Ponovi ovo područje"
-                          onClick={() => confirmFromMenu("area")}
+                          label={resumeLabel}
+                          onClick={() => showView("app")}
                         />
                       )}
-                      <Button
-                        label={session.mode === "exam" ? "Ponovi cijeli probni ispit" : "Ponovi cijelu vježbu"}
-                        onClick={() => confirmFromMenu("all")}
-                      />
-                      <Text as="p" type="supporting">
-                        Započni trenutačni skup ispočetka. Spremljeni napredak
-                        ostaje.
-                      </Text>
+                      <Button label="Postavke vježbe i ispita" onClick={() => showView("config")} />
                     </VStack>
-                  )}
-                  <VStack gap={2}>
-                    <Heading level={2}>Napredak</Heading>
-                    <Text as="p" type="supporting">
-                      Rezultati se spremaju na ovom uređaju. Brisanjem gubiš
-                      spremljene rezultate.
-                    </Text>
-                    <Button
-                      label="Obriši napredak"
-                      variant="destructive"
-                      onClick={() => confirmFromMenu("clear")}
-                    />
-                  </VStack>
-                  <VStack gap={3}>
-                    {appUpdate.supported && (
-                      <Button
-                        label="Provjeri ažuriranje"
-                        variant="secondary"
-                        isLoading={appUpdate.status === "checking"}
-                        onClick={appUpdate.check}
-                      />
+                    {validSession && session.page !== "home" && (
+                      <VStack gap={4}>
+                        <Heading level={2}>
+                          {session.mode === "exam" ? "Trenutačni probni ispit" : "Trenutačna vježba"}
+                        </Heading>
+                        {session.mode === "study" && (
+                          <Button
+                            label="Ponovi ovo područje"
+                            onClick={() => confirmFromMenu("area")}
+                          />
+                        )}
+                        <Button
+                          label={session.mode === "exam" ? "Ponovi cijeli probni ispit" : "Ponovi cijelu vježbu"}
+                          onClick={() => confirmFromMenu("all")}
+                        />
+                        <Text as="p" type="supporting">
+                          Započni trenutačni skup ispočetka. Spremljeni napredak
+                          ostaje.
+                        </Text>
+                      </VStack>
                     )}
-                    {menu && <AppVersion updateMessage={appUpdate.message} />}
+                    <VStack gap={2}>
+                      <Heading level={2}>Napredak</Heading>
+                      <Text as="p" type="supporting">
+                        Rezultati se spremaju na ovom uređaju. Izvezi ih u datoteku ili uvezi spremljenu kopiju.
+                      </Text>
+                      <Button ref={backupTrigger} label="Sigurnosna kopija" onClick={() => setBackupOpen(true)} />
+                      <Button
+                        label="Obriši napredak"
+                        variant="destructive"
+                        onClick={() => confirmFromMenu("clear")}
+                      />
+                    </VStack>
+                    <VStack gap={3}>
+                      {appUpdate.supported && (
+                        <Button
+                          label="Provjeri ažuriranje"
+                          variant="secondary"
+                          isLoading={appUpdate.status === "checking"}
+                          onClick={appUpdate.check}
+                        />
+                      )}
+                      {menu && <AppVersion updateMessage={appUpdate.message} />}
+                    </VStack>
                   </VStack>
-                </VStack>
+                )}
               </LayoutContent>
             }
           />

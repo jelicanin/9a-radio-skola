@@ -102,6 +102,28 @@ test("unreadable saved data is preserved while the learner continues in memory",
   assert.equal(browser.localStorage.getItem(LEARNING_STATE), "{");
 });
 
+test("restore replaces only progress and rejects a stale preview", async () => {
+  const browser = fixture({ [LEARNING_STATE]: { revision: 3, progress, session: active } });
+  const a = createLearningStore(browser);
+  const b = createLearningStore(browser);
+  const before = a.snapshot().state;
+  const replacement = { [first.id]: { correct: 4, incorrect: 3 } };
+  assert.equal(await a.restoreProgress(before, replacement), "saved");
+  assert.deepEqual(a.snapshot().state, { ...before, revision: 4, progress: replacement });
+  assert.equal(await b.restoreProgress(b.snapshot().state, progress), "changed");
+  assert.deepEqual(createLearningStore(browser).snapshot().state, a.snapshot().state);
+});
+
+test("a failed restore never substitutes in-memory progress for the saved record", async () => {
+  const browser = fixture({ [LEARNING_STATE]: { revision: 2, progress, session: active } });
+  const store = createLearningStore(browser);
+  const before = store.snapshot().state;
+  browser.localStorage.setItem = () => { throw Error("quota"); };
+  assert.equal(await store.restoreProgress(before, {}), "failed");
+  assert.equal(store.snapshot().state, before);
+  assert.deepEqual(createLearningStore(browser).snapshot().state, before);
+});
+
 test("partial v2 fills only missing fields from v1 and keeps an explicit reset", async () => {
   for (const [partial, expected] of [
     [{ session: active }, progress],
