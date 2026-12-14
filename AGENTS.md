@@ -2,10 +2,21 @@
 
 ## Work in this repository
 
-- Verify the active checkout and branch. Keep changes scoped, preserve approved behavior, and leave the diff visible for review in the active IDE checkout.
-- Before UI work, read [Design](docs/DESIGN.md) and follow the Astryx block below. Before changing learning or reference material, read [Content](docs/CONTENT.md). Use [Development](docs/DEVELOPMENT.md) for setup and checks and [Releasing](docs/RELEASING.md) for publication.
-- Preserve HRS question IDs, wording, choices, marked answers, and figures. Use standard Croatian in the interface and English for technical documentation, commit messages, and PRs. Keep drafts and private notes in Git-ignored `.local/`.
-- Run the checks relevant to the change. For UI changes, verify the affected flow on narrow and wide layouts and show the actual rendering for review. Keep Git and publication actions subject to separate explicit approval.
+Verify the checkout and branch. Preserve unrelated work and leave the diff visible for review. Keep private notes and local test artifacts out of version control.
+
+Use standard Croatian for the UI and README, and English for technical writing, commits and PRs. Obtain separate explicit approval for each Git or publication action.
+
+## Choose the relevant guide
+
+- For a feature request or a bug report, check [Scope](SCOPE.md) and [Contributing](docs/CONTRIBUTING.md).
+- For exam rules, study or progress, read [Project](docs/PROJECT.md) and the [glossary](GLOSSARY.md). Before changing scoring, persistence or offline behavior, check the [decisions](docs/DEVELOPMENT.md#architecture-decisions).
+- Before editing questions, explanations or references, read [Content](docs/CONTENT.md). Preserve HRS IDs, wording, choice order, marked answers and figures.
+- For UI changes, read [Design](docs/DESIGN.md) and follow the Astryx block below. Show narrow and wide screenshots of the affected flow for approval before moving on.
+- Before release work, read [Releasing](docs/RELEASING.md).
+
+## Verify the change
+
+Follow [Development](docs/DEVELOPMENT.md#checks). Report the behavior verified, the checks run and any gaps.
 
 The installed Astryx CLI maintains the block below. Keep project guidance outside the markers. See the [Astryx CLI guide](https://astryx.atmeta.com/docs/cli) for the documentation and upgrade workflow.
 

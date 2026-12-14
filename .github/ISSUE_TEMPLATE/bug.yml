@@ -1,0 +1,36 @@
+name: Report a bug
+description: Describe a problem with the application or a saved session.
+body:
+  - type: markdown
+    attributes:
+      value: Omit personal information, browser storage exports and credentials.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page and the sequence of actions. For an exam, include class, area and time remaining.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Say when the problem first appeared and what changed after reloading.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and browser
+      placeholder: iPhone, Safari, browser version
+    validations:
+      required: true
+  - type: checkboxes
+    id: conditions
+    attributes:
+      label: Conditions that applied
+      options:
+        - label: Offline or interrupted connection
+        - label: Multiple tabs
+        - label: Reloaded or resumed the app
+        - label: Opened from the home screen
