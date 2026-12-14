@@ -32,6 +32,9 @@ test("the built pages and offline worker agree on the content-addressed question
   await writeFile(index, template);
   const env = { ...process.env };
   delete env.RADIO_SCHOOL_RELEASE_TAG;
+  delete env.RADIO_SCHOOL_RELEASE_NOTES_TAG;
+  delete env.RADIO_SCHOOL_STAGING;
+  delete env.RADIO_SCHOOL_CANDIDATE;
   await run(process.execPath, [prepare], { cwd, env });
 
   for (const page of ["index.html", "q-kodovi.html", "pojasevi-i-frekvencije.html"]) {
@@ -46,7 +49,7 @@ test("the built pages and offline worker agree on the content-addressed question
   const hashes = JSON.parse(worker.match(/^const ASSET_HASHES = (\[.*\]);$/m)[1]);
   assert.equal(hashes.length, precached.length);
   assert.equal(hashes[precached.indexOf(`./${asset}`)], hash);
-  async function verifyPages() {
+  async function verifyPages(notesTag) {
     const dir = join(cwd, "dist");
     const script = await readFile(join(dir, "sw.js"), "utf8");
     const build = script.match(/^const BUILD_VERSION = "([a-f0-9]{16})";$/m)[1];
@@ -64,6 +67,7 @@ test("the built pages and offline worker agree on the content-addressed question
       const meta = name => [...bytes.toString().matchAll(new RegExp('<meta name="' + name + '" content="([^"]*)">', "g"))]
         .map(match => match[1]);
       assert.deepEqual(meta("app-cache-version"), [build], path);
+      assert.deepEqual(meta("app-release-notes"), notesTag ? [notesTag] : [], path);
     }
     return build;
   }
@@ -91,14 +95,30 @@ test("the built pages and offline worker agree on the content-addressed question
     assert.equal(await rebuild(), changed);
   });
 
-  await t.test("release labels require matching stable tags and leave the question bank hash intact", async () => {
+  await t.test("staging labels are explicit and cannot override stable release validation", async () => {
+    const staging = async (vars = {}) => {
+      await writeFile(index, template);
+      await run(process.execPath, [prepare], { cwd, env: { ...env, RADIO_SCHOOL_STAGING: "1", ...vars } });
+      await verifyPages();
+      return readFile(index, "utf8");
+    };
+    assert.match(await staging(), /name="app-staging" content="true"/);
+    const candidate = await staging({ RADIO_SCHOOL_CANDIDATE: "0.3.0-rc.1" });
+    assert.match(candidate, /name="app-candidate-version" content="0.3.0-rc.1"/);
+    assert.doesNotMatch(candidate, /app-release-version/);
+    await assert.rejects(staging({ RADIO_SCHOOL_CANDIDATE: "0.3.0" }), /candidate/);
+    await assert.rejects(staging({ RADIO_SCHOOL_RELEASE_TAG: "v0.3.0" }), /staging/);
+    await assert.rejects(staging({ RADIO_SCHOOL_STAGING: "0", RADIO_SCHOOL_CANDIDATE: "0.3.0-rc.1" }), /staging/);
+  });
+
+  await t.test("release labels require matching stable tags and leave the question bank hash intact", async (t) => {
     const version = "0.1.0";
     const tag = `v${version}`;
     const lockfile = { version, packages: { "": { version } } };
     const lockPath = join(cwd, "package-lock.json");
-    const prepareRelease = (releaseTag) => run(process.execPath, [prepare], {
+    const prepareRelease = (releaseTag, notesTag = "") => run(process.execPath, [prepare], {
       cwd,
-      env: { ...env, RADIO_SCHOOL_RELEASE_TAG: releaseTag },
+      env: { ...env, RADIO_SCHOOL_RELEASE_TAG: releaseTag, RADIO_SCHOOL_RELEASE_NOTES_TAG: notesTag },
     });
     await writeFile(index, template);
     await writeFile(join(cwd, "package.json"), JSON.stringify({ version }));
@@ -120,5 +140,14 @@ test("the built pages and offline worker agree on the content-addressed question
     assert.match(worker, versionLine);
     assert.match(taggedWorker, versionLine);
     assert.notEqual(taggedWorker.match(versionLine)[1], worker.match(versionLine)[1]);
+    const original = await verifyPages();
+    await t.test("only an explicitly confirmed matching release gets a notes link", async () => {
+      await writeFile(index, template);
+      await prepareRelease(tag, "v0.0.1");
+      assert.equal(await verifyPages(), original);
+      await writeFile(index, template);
+      await prepareRelease(tag, tag);
+      assert.notEqual(await verifyPages(tag), original);
+    });
   });
 });

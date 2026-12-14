@@ -18,6 +18,16 @@ npm run preview
 
 `npm run build` runs Vite and then `scripts/prepare-dist.mjs`. The output is `dist/`, including the question bank, icons, web manifest, font license, and a service worker with a content-derived cache version. `dist/`, `node_modules/`, browser artifacts, and `.local/` are ignored by Git.
 
+## Version display
+
+The menu and About page read the loaded document. An unpackaged Vite session shows a development label. A normal build shows its full 16-character test ID. Staging and stable builds show the first eight characters of the build ID. The identifier covers asset paths, content and generated worker behavior. It is independent of the build time.
+
+For a local staging rehearsal, use `RADIO_SCHOOL_STAGING=1 npm run build`. Optionally set `RADIO_SCHOOL_CANDIDATE=0.3.0-rc.1` in the same command to simulate a candidate. Keep both variables unset for stable releases. The [release procedure](RELEASING.md) requires a stable tag matching both manifests.
+
+A stable build includes a link to public notes only when `RADIO_SCHOOL_RELEASE_NOTES_TAG` matches `RADIO_SCHOOL_RELEASE_TAG`. The Pages workflow passes the confirmed tag after manual verification. The app makes no request to check for notes.
+
+A waiting worker can report its proposed version separately. Older workers use a generic update message. The pending label survives an offline check. A successful online check refreshes the waiting worker before activation, including when a release was withdrawn. If the first registration fails, retry from the menu without reloading. The loaded version changes only after reloading the document. Check the same installed scope through a failed download, deferred activation during an exam and offline restart. Verify that progress and answers remain intact.
+
 ## Structure
 
 - `src/main.jsx`: React interface and session orchestration.

@@ -4,6 +4,14 @@ import { join, relative, sep } from "node:path";
 import { createServiceWorker } from "./service-worker.mjs";
 import { staticPages } from "./site-pages.mjs";
 const releaseTag = process.env.RADIO_SCHOOL_RELEASE_TAG;
+const staging = process.env.RADIO_SCHOOL_STAGING === "1";
+const candidate = process.env.RADIO_SCHOOL_CANDIDATE;
+if ((staging && releaseTag !== undefined) || (!staging && candidate !== undefined)) {
+  throw new Error("Keep staging metadata separate from stable releases.");
+}
+if (candidate !== undefined && !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-rc\.[1-9]\d*$/.test(candidate)) {
+  throw new Error("Expected a candidate version such as 0.3.0-rc.1.");
+}
 let releaseVersion;
 if (releaseTag !== undefined) {
   if (!/^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(releaseTag)) {
@@ -59,10 +67,16 @@ const htmlPath = join(output, "index.html");
 const html = await readFile(htmlPath, "utf8");
 const bankMeta = `<meta name="app-question-bank" content="./${questionBankPath}">`;
 const releaseMeta = releaseVersion ? `<meta name="app-release-version" content="${releaseVersion}">` : "";
+const notesMeta = releaseVersion && process.env.RADIO_SCHOOL_RELEASE_NOTES_TAG === releaseTag
+  ? `<meta name="app-release-notes" content="${releaseTag}">`
+  : "";
+const stagingMeta = staging ? '<meta name="app-staging" content="true">' : "";
+const displayedVersion = releaseVersion ?? candidate;
+const candidateMeta = candidate ? `<meta name="app-candidate-version" content="${candidate}">` : "";
 const homeHtml = html
   .replace("./assets/manifest.webmanifest", "./manifest.webmanifest")
   .replace("./assets/icon.svg", "./icon.svg")
-  .replace("</head>", `${bankMeta}${releaseMeta}</head>`);
+  .replace("</head>", `${bankMeta}${releaseMeta}${notesMeta}${stagingMeta}${candidateMeta}</head>`);
 await writeFile(htmlPath, homeHtml);
 for (const [name, createPage] of Object.entries(staticPages)) {
   await writeFile(join(output, name), createPage(homeHtml));
@@ -80,7 +94,7 @@ const assets = ["./", ...filesToCache];
 const assetHashes = Object.fromEntries(filesToCache.map((path, index) => [path, hashes[index]]));
 // Hash a worker with a fixed placeholder. It includes the paths and unversioned asset hashes.
 const version = createHash("sha256")
-  .update(createServiceWorker("", assets, assetHashes))
+  .update(createServiceWorker("", assets, assetHashes, displayedVersion))
   .digest("hex")
   .slice(0, 16);
 // Verify the exact bytes served after injecting the build ID.
@@ -95,6 +109,6 @@ for (const name of ["index.html", ...Object.keys(staticPages)]) {
   assetHashes["./" + name] = createHash("sha256").update(finalPage).digest("hex");
 }
 assetHashes["./"] = assetHashes["./index.html"];
-const worker = createServiceWorker(version, assets, assetHashes);
+const worker = createServiceWorker(version, assets, assetHashes, displayedVersion);
 await writeFile(join(output, "sw.js"), worker);
 console.log(`Prepared offline cache ${version} with ${assets.length} assets.`);

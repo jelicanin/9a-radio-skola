@@ -33,6 +33,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Landing, About } from "./Information";
 import { OperatingGuide } from "./OperatingGuide";
 import { QuestionLesson } from "./QuestionLesson.jsx";
+import { AppVersion } from "./AppVersion";
 import { usePwaUpdate } from "./pwa-update.mjs";
 import { operatingGuide } from "../data/operating-guide.mjs";
 import {
@@ -210,7 +211,6 @@ function App() {
     setQuestionNavigator(false);
   }, [session.section?.category, session.section?.deadline]);
   const hasUnsavedLearning = storageError && (session.page !== "home" || Object.keys(progress).length > 0);
-  const releaseVersion = document.querySelector('meta[name="app-release-version"]')?.content;
   const appUpdate = usePwaUpdate({
     automatic: view === "landing",
     canReload: view !== "app" && !examInProgress && !activeTopicRound && !hasUnsavedLearning && !confirmAction,
@@ -681,24 +681,17 @@ function App() {
                       onClick={() => confirmFromMenu("clear")}
                     />
                   </VStack>
-                  {appUpdate.version && (
-                    <VStack gap={2}>
-                      {appUpdate.supported && (
-                        <Button
-                          label="Provjeri ažuriranje"
-                          variant="secondary"
-                          isLoading={appUpdate.status === "checking"}
-                          onClick={appUpdate.check}
-                        />
-                      )}
-                      <Text as="p" type="supporting" color="secondary">
-                        {releaseVersion ? `Verzija ${releaseVersion}` : `Testni build ${appUpdate.version}`}
-                      </Text>
-                      <Text as="p" type="supporting" color="secondary" role="status">
-                        {appUpdate.message}
-                      </Text>
-                    </VStack>
-                  )}
+                  <VStack gap={3}>
+                    {appUpdate.supported && (
+                      <Button
+                        label="Provjeri ažuriranje"
+                        variant="secondary"
+                        isLoading={appUpdate.status === "checking"}
+                        onClick={appUpdate.check}
+                      />
+                    )}
+                    {menu && <AppVersion updateMessage={appUpdate.message} />}
+                  </VStack>
                 </VStack>
               </LayoutContent>
             }

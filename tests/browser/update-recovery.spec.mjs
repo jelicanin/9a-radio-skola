@@ -65,7 +65,7 @@ test("a failed first registration can be retried without reloading and supports 
   await ready(page);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Izbornik", exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Verzija aplikacije", { exact: true })).toBeVisible();
 });
 
 async function pendingExam(page, site) {
@@ -81,6 +81,17 @@ async function pendingExam(page, site) {
   await expect(page.getByText(/Dostupna je verzija 9\.8\.7-rc\.1/)).toBeVisible();
   return build;
 }
+
+test("a deferred update survives offline checks and visibility changes", async ({ page, context, site }) => {
+  await pendingExam(page, site);
+  await context.setOffline(true);
+  await check(page);
+  await expect(page.getByText(/potrebna je internetska veza/)).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText(/Dostupna je verzija 9\.8\.7-rc\.1\. Učitat će se čim to bude moguće bez prekida rada\./)).toBeVisible();
+  await press(page, "Zatvori");
+  await expect(page.locator("button[data-variant=answer][aria-pressed=true]")).toHaveCount(1);
+});
 
 test("checking again during an exam discards a withdrawn update", async ({ page, site }) => {
   const initial = await pendingExam(page, site);
@@ -100,4 +111,17 @@ test("checking again during an exam discards a withdrawn update", async ({ page,
   expect(offered).toBe(initial);
   await press(page, "Zatvori");
   await expect(page.locator("button[data-variant=answer][aria-pressed=true]")).toHaveCount(1);
+});
+
+test("manual activation on About loads a different build even with the same public label", async ({ page, site }) => {
+  await page.goto(site.url + "o-projektu.html");
+  await ready(page);
+  await press(page, "Izbornik");
+  const id = page.locator("meta[name=app-cache-version]");
+  const label = await page.evaluate(() => document.querySelector("meta[name=app-release-version], meta[name=app-candidate-version]")?.content ?? null);
+  const next = await offerUpdate(site.dir, await id.getAttribute("content"), label);
+  await check(page);
+  await expect(id).toHaveAttribute("content", next);
+  await press(page, "Izbornik");
+  await expect(page.getByText(/Dostupna je verzija|Ažuriranje je spremno/)).toHaveCount(0);
 });

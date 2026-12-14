@@ -7,6 +7,10 @@ on:
         description: Stable release tag (vMAJOR.MINOR.PATCH)
         required: true
         type: string
+      release_notes_confirmed:
+        description: I verified that the selected tag has public release notes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +55,7 @@ jobs:
       - name: Build the selected release
         env:
           RADIO_SCHOOL_RELEASE_TAG: ${{ inputs.release_tag }}
+          RADIO_SCHOOL_RELEASE_NOTES_TAG: ${{ inputs.release_notes_confirmed && inputs.release_tag || '' }}
         run: npm run build
       - run: npx astryx doctor --built dist
       - name: Test release build in Chromium

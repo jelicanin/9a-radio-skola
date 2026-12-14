@@ -22,6 +22,8 @@ The script then asks for `PUSH vX.Y.Z` before an atomic push of the commit and t
 
 Configure the intended repository's Pages source as **GitHub Actions**. Verify the repository, `github-pages` environment, protection rules, release tag, and commit. After separately approving deployment, start the `Publish GitHub Pages` workflow from the default branch and supply the exact stable `vX.Y.Z` tag. The workflow checks, builds, and uploads that tag before deploying it. Do not move release tags; configure and verify repository protections where available. If a second reviewer cannot be required, retain a manual review and approval record instead.
 
+Before dispatch, open the public GitHub Release for the exact tag and check its notes. Select the release notes confirmation only if the page is public and the notes are available. Otherwise leave it unchecked. The build shows “Što je novo” only for a matching confirmed tag. Repeat this check for rollbacks.
+
 After deployment, record the tag, commit, workflow run, URL, and time. Open the HTTPS site and check the main learning flow, mobile layout, source links, service-worker installation, offline reload, and browser console/network errors. Check the actual repository subpath and a physical device where relevant. A green workflow alone does not verify the deployed application.
 
 GitHub Pages is an artifact-based target, so the SSH-specific host-key, remote-marker, and filesystem backup steps for other hosting environments do not apply. Keep the previous release tag and deployment evidence as the recovery reference. To roll back, separately approve and manually deploy the previous stable tag with the same workflow, then repeat the live checks. Test that recovery path before relying on it.

@@ -1,4 +1,5 @@
 import React from "react";
+import { AppVersion } from "./AppVersion";
 import { Button } from "@astryxdesign/core/Button";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -272,6 +273,12 @@ export function About({ onStart, onGuide, headingRef }) {
               </List>
             ))}
           </Grid>
+        </VStack>
+      </Section>
+      <Section variant="transparent" padding={0} paddingInline={sectionPadding}>
+        <VStack gap={3} hAlign="start">
+          <Heading level={2}>Verzija aplikacije</Heading>
+          <AppVersion />
         </VStack>
       </Section>
       <Footer />

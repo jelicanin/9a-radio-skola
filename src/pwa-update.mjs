@@ -239,5 +239,5 @@ export function usePwaUpdate({ automatic, canReload }) {
     pending?.deferred && updateMessages.deferred,
     updateMessages[status],
   ].filter(Boolean).join(" ");
-  return { version, status, message, supported, check: () => updater.current?.check(true) };
+  return { status, message, supported, check: () => updater.current?.check(true) };
 }
